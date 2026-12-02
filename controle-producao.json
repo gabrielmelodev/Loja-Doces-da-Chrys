@@ -33,6 +33,16 @@
         "Abacaxi": { "estoque": 20, "ativo": true },
         "Morango": { "estoque": 20, "ativo": true }
       }
+    },
+    "pudim": {
+      "P": 160,
+      "G": 190,
+      "itens": {
+        "Tradicional": { "estoque": 20, "ativo": true },
+        "Frutas Vermelhas e Suspiro": { "estoque": 20, "ativo": true },
+        "Maracuja": { "estoque": 20, "ativo": true },
+        "Morango": { "estoque": 20, "ativo": true }
+      }
     }
   }
 }

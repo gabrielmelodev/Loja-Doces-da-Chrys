@@ -1,0 +1,91 @@
+{
+  "categorias": [
+    {
+      "id": "mousse",
+      "nome": "Mousse",
+      "G": 160,
+      "itens": [
+        {
+          "sabor": "Limão",
+          "descricao": "Creme clássico e refrescante, preparado com uma base suave e o toque cítrico do limão, resultando em uma mousse leve, equilibrada e cheia de aroma.",
+          "imagem": "/images/mousse-1.jpg",
+          "estoque": 20,
+          "ativo": true
+        },
+        {
+          "sabor": "Morango",
+          "descricao": "Creme tradicional de textura leve e aveludada, preparado com uma base doce e enriquecido com morangos frescos, que realçam seu sabor natural e irresistível.",
+          "imagem": "/images/mousse-2.jpg",
+          "estoque": 20,
+          "ativo": true
+        },
+        {
+          "sabor": "Maracujá",
+          "descricao": "Creme aerado e delicado, elaborado com uma base cremosa e maracujá puro, proporcionando frescor e um contraste elegante entre doçura e acidez.",
+          "imagem": "/images/mousse-3.jpg",
+          "estoque": 20,
+          "ativo": true
+        }
+      ],
+      "M": 140
+    },
+    {
+      "id": "cheesecake",
+      "nome": "Cheesecake",
+      "G": 180,
+      "itens": [
+        {
+          "sabor": "Morango",
+          "descricao": "Um clássico irresistível: base amanteigada crocante, creme delicadamente cremoso e uma generosa cobertura de morangos frescos em calda artesanal.",
+          "imagem": "/images/cheesecake-1.jpg",
+          "estoque": 20,
+          "ativo": true
+        },
+        {
+          "sabor": "Maracujá",
+          "descricao": "Perfeitamente equilibrado entre doçura e acidez, combina um creme suave com o sabor vibrante do maracujá puro. Finalizado com calda artesanal e sementes crocantes.",
+          "imagem": "/images/cheesecake-2.jpg",
+          "estoque": 20,
+          "ativo": true
+        },
+        {
+          "sabor": "Creme de Ninho",
+          "descricao": "Cremoso, delicado e marcante: um recheio suave inspirado no sabor inconfundível do Leite Ninho, sobre uma base crocante amanteigada, finalizado com uma leve chuva de leite em pó.",
+          "imagem": "/images/cheesecake-3.jpg",
+          "estoque": 20,
+          "ativo": true
+        }
+      ],
+      "M": 150
+    },
+    {
+      "id": "pave",
+      "nome": "Pavê",
+      "G": 170,
+      "itens": [
+        {
+          "sabor": "Tradicional",
+          "descricao": "Camadas suaves de biscoito delicadamente embebidas em leite, intercaladas por um creme aveludado e finalizadas com uma ganache de chocolate brilhante.",
+          "imagem": "/images/pave-1.jpg",
+          "estoque": 20,
+          "ativo": true
+        },
+        {
+          "sabor": "Abacaxi",
+          "descricao": "Creme leve com abacaxi caramelizado, entrelaçado por camadas de biscoito e finalizado com um creme branco aerado, decorado com pedaços extras de abacaxi caramelizado.",
+          "imagem": "/images/pave-2.jpg",
+          "estoque": 20,
+          "ativo": true
+        },
+        {
+          "sabor": "Morango",
+          "descricao": "Creme leve combinado a morangos frescos, disposto em camadas harmoniosas de biscoito e finalizado com um delicado toque de geleia artesanal.",
+          "imagem": "/images/pave-3.jpg",
+          "estoque": 20,
+          "ativo": true
+        }
+      ],
+      "M": 140
+    }
+  ]
+}

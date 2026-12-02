@@ -1,154 +1,756 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import Image from "next/image";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import SnowGlobe from "./components/snow-globe";
-import DeadlineCountdown from "./components/countdown";
-import Sommelier from "./components/sommelier";
+/* eslint-disable @next/next/no-img-element */
 
-type CategoryId = "mousse" | "cheesecake" | "pave";
-type Size = "P" | "G";
-type Product = { id: string; category: CategoryId; categoryName: string; flavor: string; size: Size; price: number };
-type MenuItem = { sabor: string; descricao: string; imagem: string; estoque: number; ativo: boolean };
-type Category = { id: CategoryId; nome: string; P: number; G: number; itens: MenuItem[] };
-type StoreConfig = {
-  prazoEncomendas: string;
-  taxaEntrega: number;
-  entregaAtiva: boolean;
-  controleProducao: { capacidadeDiaria: number; observacao?: string };
-  produtos: Record<CategoryId, { P: number; G: number; itens: Record<string, { estoque: number; ativo: boolean }> }>;
+import React, {
+  FormEvent,
+  InputHTMLAttributes,
+  ReactNode,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import CupomAcoes from "./components/cupom-acoes";
+import CupomTicket from "./components/cupom-ticket";
+import { WHATSAPP } from "@/lib/contato";
+
+/* -------------------------------------------------------------------------- */
+/*  Tipos e constantes                                                        */
+/* -------------------------------------------------------------------------- */
+
+export type WelcomeFormData = {
+  nome: string;
+  whatsapp: string;
+  email: string;
+  cidade: string;
+  uf: string;
+  nascimento: string;
+  cpf: string;
+  consent: boolean;
 };
 
-const MENU: Category[] = [
-  { id: "mousse", nome: "Mousse", P: 140, G: 160, itens: [
-    { sabor: "Limão", descricao: "Creme clássico e refrescante, preparado com uma base suave e o toque cítrico do limão, resultando em uma mousse leve, equilibrada e cheia de aroma.", imagem: "/images/mousse-1.jpg", estoque: 20, ativo: true },
-    { sabor: "Morango", descricao: "Creme tradicional de textura leve e aveludada, preparado com uma base doce e enriquecido com morangos frescos, que realçam seu sabor natural e irresistível.", imagem: "/images/mousse-2.jpg", estoque: 20, ativo: true },
-    { sabor: "Maracujá", descricao: "Creme aerado e delicado, elaborado com uma base cremosa e maracujá puro, proporcionando frescor e um contraste elegante entre doçura e acidez.", imagem: "/images/mousse-3.jpg", estoque: 20, ativo: true },
-  ] },
-  { id: "cheesecake", nome: "Cheesecake", P: 150, G: 180, itens: [
-    { sabor: "Morango", descricao: "Um clássico irresistível: base amanteigada crocante, creme delicadamente cremoso e uma generosa cobertura de morangos frescos em calda artesanal.", imagem: "/images/cheesecake-1.jpg", estoque: 20, ativo: true },
-    { sabor: "Maracujá", descricao: "Perfeitamente equilibrado entre doçura e acidez, combina um creme suave com o sabor vibrante do maracujá puro. Finalizado com calda artesanal e sementes crocantes.", imagem: "/images/cheesecake-2.jpg", estoque: 20, ativo: true },
-    { sabor: "Creme de Ninho", descricao: "Cremoso, delicado e marcante: um recheio suave inspirado no sabor inconfundível do Leite Ninho, sobre uma base crocante amanteigada, finalizado com uma leve chuva de leite em pó.", imagem: "/images/cheesecake-3.jpg", estoque: 20, ativo: true },
-  ] },
-  { id: "pave", nome: "Pavê", P: 140, G: 170, itens: [
-    { sabor: "Tradicional", descricao: "Camadas suaves de biscoito delicadamente embebidas em leite, intercaladas por um creme aveludado e finalizadas com uma ganache de chocolate brilhante.", imagem: "/images/pave-1.jpg", estoque: 20, ativo: true },
-    { sabor: "Abacaxi", descricao: "Creme leve com abacaxi caramelizado, entrelaçado por camadas de biscoito e finalizado com um creme branco aerado, decorado com pedaços extras de abacaxi caramelizado.", imagem: "/images/pave-2.jpg", estoque: 20, ativo: true },
-    { sabor: "Morango", descricao: "Creme leve combinado a morangos frescos, disposto em camadas harmoniosas de biscoito e finalizado com um delicado toque de geleia artesanal.", imagem: "/images/pave-3.jpg", estoque: 20, ativo: true },
-  ] },
+type FieldName = keyof WelcomeFormData;
+type FormErrors = Partial<Record<FieldName, string>>;
+
+type Props = {
+  /**
+   * Conecte aqui a API responsável pelo cadastro e emissão do cupom.
+   * Deve retornar o código do cupom. Se não for informada, é gerado
+   * um cupom de demonstração.
+   */
+  onSubmit?: (data: WelcomeFormData) => Promise<CouponResult>;
+};
+
+type CouponResult = { coupon: string; token?: string; link?: string; validadeBr?: string; descricao?: string };
+
+/** Envia o cadastro para a API (/api/cadastro), que valida tudo, grava o cliente e emite o cupom. */
+async function enviarCadastro(data: WelcomeFormData, honeypot: string, tempoMs: number): Promise<CouponResult> {
+  const res = await fetch("/api/cadastro", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...data, site: honeypot, tempoMs }),
+  });
+  const json = (await res.json().catch(() => ({}))) as Partial<CouponResult> & { erro?: string };
+  if (!res.ok || !json.coupon) throw new Error(json.erro || "Não foi possível concluir seu cadastro agora. Tente novamente em instantes.");
+  return json as CouponResult;
+}
+
+const INITIAL_FORM: WelcomeFormData = {
+  nome: "",
+  whatsapp: "",
+  email: "",
+  cidade: "",
+  uf: "",
+  nascimento: "",
+  cpf: "",
+  consent: false,
+};
+
+// Ordem usada para focar o primeiro campo com erro.
+const FIELD_ORDER: FieldName[] = [
+  "nome",
+  "whatsapp",
+  "email",
+  "cidade",
+  "uf",
+  "nascimento",
+  "cpf",
+  "consent",
 ];
 
-const WHATSAPP = "5561998474648";
-const brl = (n: number) => `R$ ${n.toFixed(2).replace(".", ",")}`;
-const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
-const snowflakes = Array.from({ length: 30 }, (_, i) => ({ left: `${(i * 37 + 11) % 100}%`, fontSize: `${8 + ((i * 7) % 13)}px`, duration: `${8 + ((i * 11) % 10)}s`, delay: `${-((i * 13) % 15)}s` }));
+const STATES = [
+  "AC",
+  "AL",
+  "AP",
+  "AM",
+  "BA",
+  "CE",
+  "DF",
+  "ES",
+  "GO",
+  "MA",
+  "MT",
+  "MS",
+  "MG",
+  "PA",
+  "PB",
+  "PR",
+  "PE",
+  "PI",
+  "RJ",
+  "RN",
+  "RS",
+  "RO",
+  "RR",
+  "SC",
+  "SP",
+  "SE",
+  "TO",
+];
 
-function Bulbs() { return <div className="bulbs" aria-hidden="true">{Array.from({ length: 22 }, (_, i) => <span key={i} style={{ animationDelay: `${(i % 5) * 0.4}s` }} />)}</div>; }
+const QUOTES = [
+  { title: "Amor em forma de doce.", subtitle: "Você é especial pra gente." },
+  {
+    title: "Pequenos momentos, grandes sabores.",
+    subtitle: "Feitos com carinho para você.",
+  },
+  {
+    title: "A felicidade tem gosto de doce.",
+    subtitle: "Seu dia merece esse carinho.",
+  },
+  {
+    title: "Um mimo para adoçar sua vida.",
+    subtitle: "Confeitamos felicidade.",
+  },
+];
 
-export default function HomePage() {
-  const [sizes, setSizes] = useState<Partial<Record<CategoryId, Size>>>({});
-  const [menu, setMenu] = useState<Category[]>(MENU);
-  const [storeConfig, setStoreConfig] = useState<StoreConfig | null>(null);
+/* -------------------------------------------------------------------------- */
+/*  Utilitários de validação e máscara                                        */
+/* -------------------------------------------------------------------------- */
+
+const onlyDigits = (value: string) => value.replace(/\D/g, "");
+
+function isValidEmail(value: string) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+}
+
+function isValidPhone(value: string) {
+  const digits = onlyDigits(value);
+  if (digits.length !== 10 && digits.length !== 11) return false;
+  // DDD válido (11–99) e, para celular (11 dígitos), começa com 9
+  if (Number(digits.slice(0, 2)) < 11) return false;
+  if (digits.length === 11 && digits[2] !== "9") return false;
+  return true;
+}
+
+function isValidCpf(value: string) {
+  const cpf = onlyDigits(value);
+  if (!cpf) return true; // campo opcional
+  if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
+
+  let sum = 0;
+  for (let i = 0; i < 9; i += 1) sum += Number(cpf[i]) * (10 - i);
+  let digit = (sum * 10) % 11;
+  if (digit === 10) digit = 0;
+  if (digit !== Number(cpf[9])) return false;
+
+  sum = 0;
+  for (let i = 0; i < 10; i += 1) sum += Number(cpf[i]) * (11 - i);
+  digit = (sum * 10) % 11;
+  if (digit === 10) digit = 0;
+  return digit === Number(cpf[10]);
+}
+
+function formatPhone(value: string) {
+  const digits = onlyDigits(value).slice(0, 11);
+  if (digits.length <= 2) return digits;
+  if (digits.length <= 6) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+  if (digits.length <= 10)
+    return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
+  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+}
+
+function formatCpf(value: string) {
+  const digits = onlyDigits(value).slice(0, 11);
+  return digits
+    .replace(/^(\d{3})(\d)/, "$1.$2")
+    .replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3")
+    .replace(/\.(\d{3})(\d)/, ".$1-$2");
+}
+
+/** Data de hoje no fuso local, no formato YYYY-MM-DD. */
+function todayISO() {
+  const now = new Date();
+  const offset = now.getTimezoneOffset() * 60000;
+  return new Date(now.getTime() - offset).toISOString().slice(0, 10);
+}
+
+function validate(form: WelcomeFormData, today: string): FormErrors {
+  const errors: FormErrors = {};
+
+  if (form.nome.trim().split(/\s+/).filter(Boolean).length < 2)
+    errors.nome = "Informe seu nome e sobrenome.";
+  if (!isValidPhone(form.whatsapp))
+    errors.whatsapp = "Informe um celular válido com DDD.";
+  if (!isValidEmail(form.email)) errors.email = "Informe um e-mail válido.";
+  if (!form.cidade.trim()) errors.cidade = "Informe a cidade.";
+  if (!form.uf) errors.uf = "Selecione o estado.";
+
+  if (form.nascimento) {
+    const date = new Date(`${form.nascimento}T00:00:00`);
+    if (
+      Number.isNaN(date.getTime()) ||
+      form.nascimento > today ||
+      date.getFullYear() < 1900
+    ) {
+      errors.nascimento = "Informe uma data válida.";
+    }
+  }
+
+  if (!isValidCpf(form.cpf)) errors.cpf = "CPF inválido (ou deixe em branco).";
+  if (!form.consent)
+    errors.consent = "É necessário autorizar o uso dos dados para continuar.";
+
+  return errors;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Classes compartilhadas                                                    */
+/* -------------------------------------------------------------------------- */
+
+// text-base no mobile evita o zoom automático do iOS ao focar o campo.
+const inputClass =
+  "peer h-[58px] w-full rounded-lg border bg-white px-4 pb-2 pt-5 text-base text-slate-800 outline-none transition placeholder:text-transparent focus:border-[#9b6845] focus:ring-4 focus:ring-[#9b6845]/10 disabled:cursor-not-allowed disabled:opacity-70 sm:text-sm";
+
+const floatingLabelClass =
+  "pointer-events-none absolute left-3 top-[19px] bg-white px-1 text-sm text-slate-400 transition-all peer-focus:top-1.5 peer-focus:text-[10px] peer-focus:font-semibold peer-focus:text-[#895a3c] peer-[:not(:placeholder-shown)]:top-1.5 peer-[:not(:placeholder-shown)]:text-[10px] peer-[:not(:placeholder-shown)]:font-semibold";
+
+const fixedLabelClass =
+  "pointer-events-none absolute left-3 top-1.5 bg-white px-1 text-[10px] font-semibold text-[#E27889]";
+
+const eyebrowClass =
+  "text-[11px] font-bold uppercase tracking-[0.17em] text-[#E27889]";
+
+const secondaryButtonClass =
+  "inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-md border border-[#E27889] bg-white px-3 py-2.5 text-xs font-semibold text-[#E27889] transition hover:bg-[#E27889]/5 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#E27889]/25";
+
+/* -------------------------------------------------------------------------- */
+/*  Componentes de campo                                                      */
+/* -------------------------------------------------------------------------- */
+
+type FieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "id"> & {
+  id: FieldName;
+  label: ReactNode;
+  error?: string;
+  /** Mantém o label sempre no topo (ex.: campo de data). */
+  alwaysFloat?: boolean;
+};
+
+function Field({
+  id,
+  label,
+  error,
+  alwaysFloat = false,
+  className = "",
+  ...props
+}: FieldProps) {
+  const errorId = `${id}-error`;
+  return (
+    <div>
+      <div className="relative">
+        <input
+          id={id}
+          name={id}
+          placeholder=" "
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
+          className={`${inputClass} ${error ? "border-red-400" : "border-slate-200"} ${className}`}
+          {...props}
+        />
+        <label
+          htmlFor={id}
+          className={alwaysFloat ? fixedLabelClass : floatingLabelClass}
+        >
+          {label}
+        </label>
+      </div>
+      {error && (
+        <p id={errorId} role="alert" className="mt-1 text-xs text-red-600">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function OptionalHint({ children }: { children: ReactNode }) {
+  return <span className="font-normal text-slate-400">{children}</span>;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Componente principal                                                      */
+/* -------------------------------------------------------------------------- */
+
+function DocesDaChrysWelcomeForm({ onSubmit }: Props) {
+  const [form, setForm] = useState<WelcomeFormData>(INITIAL_FORM);
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+  const [coupon, setCoupon] = useState("");
+  const [couponInfo, setCouponInfo] = useState<CouponResult | null>(null);
+  const openedAt = useRef(0);
+  const honeypotRef = useRef<HTMLInputElement>(null);
+  const [copied, setCopied] = useState(false);
+  const [quoteIndex, setQuoteIndex] = useState(3);
+
+  const successRef = useRef<HTMLDivElement>(null);
+  const copyTimer = useRef<number | undefined>(undefined);
+
+  const quote = useMemo(() => QUOTES[quoteIndex], [quoteIndex]);
+  const today = useMemo(todayISO, []);
+
+  // Marca quando o formulário apareceu (robôs preenchem em milissegundos).
+  useEffect(() => { openedAt.current = Date.now(); }, []);
+
+  // Limpa o timer ao desmontar.
+  useEffect(() => () => window.clearTimeout(copyTimer.current), []);
+
+  // Leva o foco para a mensagem de sucesso (leitores de tela + teclado).
   useEffect(() => {
-    fetch("/config/controle-producao.json", { cache: "no-store" })
-      .then((response) => { if (!response.ok) throw new Error("Não foi possível carregar o controle da loja"); return response.json() as Promise<StoreConfig>; })
-      .then((config) => {
-        setStoreConfig(config);
-        setMenu(MENU.map((category) => {
-          const settings = config.produtos?.[category.id];
-          return { ...category, P: settings?.P ?? category.P, G: settings?.G ?? category.G,
-            itens: category.itens.map((item) => ({ ...item, estoque: settings?.itens?.[item.sabor]?.estoque ?? item.estoque, ativo: settings?.itens?.[item.sabor]?.ativo ?? item.ativo })) };
-        }));
-      })
-      .catch(() => setStoreConfig(null));
-  }, []);
-  const [cart, setCart] = useState<Product[]>([]);
-  const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [customer, setCustomer] = useState({ name: "", phone: "", fulfillment: "Entrega", street: "", number: "", neighborhood: "", complement: "", reference: "", date: "", time: "", payment: "Pix", notes: "", gift: "", giftTo: "", giftMsg: "" });
-  const reduceMotion = useReducedMotion();
-  const total = useMemo(() => cart.reduce((sum, item) => sum + item.price, 0), [cart]);
-  const quantity = cart.length;
-  const deliveryFee = customer.fulfillment === "Entrega" ? (storeConfig?.taxaEntrega ?? 10) : 0;
-  const finalTotal = total + deliveryFee;
-  const orderDeadline = storeConfig?.prazoEncomendas ?? "2026-12-24";
-  const deadlineReached = today() > orderDeadline;
-  const dateIsValid = !!customer.date && customer.date >= today() && customer.date <= orderDeadline;
-  const dateLimitLabel = orderDeadline.split("-").reverse().join("/");
-  const updateCustomer = (field: keyof typeof customer, value: string) => setCustomer((current) => ({ ...current, [field]: value }));
+    if (submitted) successRef.current?.focus();
+  }, [submitted]);
 
-  function addToCart(category: Category, flavor: string) {
-    const item = category.itens.find((entry) => entry.sabor === flavor);
-    const alreadyAdded = cart.filter((entry) => entry.category === category.id && entry.flavor === flavor).length;
-    if (!item || !item.ativo || alreadyAdded >= item.estoque) return;
-    const size = sizes[category.id] || "P";
-    setCart((current) => [...current, { id: `${category.id}-${flavor}-${size}-${Date.now()}-${Math.random()}`, category: category.id, categoryName: category.nome, flavor, size, price: category[size] }]);
-  }
-  function recommend(categoryId: string, flavor: string) {
-    const category = menu.find((c) => c.id === categoryId);
-    if (category) addToCart(category, flavor);
-  }
-  function removeFromCart(id: string) { setCart((current) => current.filter((item) => item.id !== id)); }
-  function sendOrder() {
-    const needsAddress = customer.fulfillment === "Entrega";
-    if (deadlineReached || !dateIsValid || !customer.name.trim() || !customer.phone.trim() || !customer.time || (needsAddress && (!customer.street.trim() || !customer.number.trim() || !customer.neighborhood.trim()))) return;
-    const lines = cart.map((item) => `• ${item.categoryName} de ${item.flavor} — tamanho ${item.size} — ${brl(item.price)}`);
-    const address = needsAddress ? `\n*Endereço:* ${customer.street}, ${customer.number} — ${customer.neighborhood}${customer.complement ? `, ${customer.complement}` : ""}${customer.reference ? `\n*Referência:* ${customer.reference}` : ""}` : "\n*Retirada:* combinar local com a loja";
-    const message = `Olá! Gostaria de confirmar esta encomenda da Doces da Chrys.\n\n*MEU PEDIDO*\n${lines.join("\n")}\n\n*Subtotal dos produtos: ${brl(total)}*\n*Taxa de entrega: ${brl(deliveryFee)}*\n*TOTAL: ${brl(finalTotal)}*\n\n*DADOS DO CLIENTE*\n*Nome:* ${customer.name}\n*Telefone:* ${customer.phone}${address}\n*Data agendada:* ${customer.date.split("-").reverse().join("/")}\n*Horário desejado:* ${customer.time}\n*Forma de pagamento:* ${customer.payment}${customer.notes.trim() ? `\n*Observações:* ${customer.notes}` : ""}${customer.gift ? `\n\n*🎁 É PRESENTE!*\n*Para:* ${customer.giftTo || "—"}\n*Cartão de Natal:* ${customer.giftMsg || "—"}` : ""}\n\nPor favor, confirme a disponibilidade, o valor final e os detalhes para pagamento. Obrigado(a)!`;
-    window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
-  }
+  const update = <K extends FieldName>(key: K, value: WelcomeFormData[K]) => {
+    setForm((current) => ({ ...current, [key]: value }));
+    setErrors((current) =>
+      current[key] ? { ...current, [key]: undefined } : current,
+    );
+  };
 
-  return <div className="min-h-screen">
-    <SnowGlobe />
-    <header className="site-header text-center">
-      <Image className="banner" src="/images/banner.jpg" alt="Doces da Chrys, com luzinhas e árvore de Natal ao fundo" width={1080} height={518} priority unoptimized />
-      <motion.h1 initial={reduceMotion ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.75, ease: "easeOut" }}><span>Encomendas</span><em>para o</em><span className="nat">Natal</span></motion.h1>
-      <p className="lead">Mousses, cheesecakes e pavês feitos sob encomenda para a sua ceia. Escolha seus sabores, monte o pedido e agende a entrega.</p>
-      <div className="deadline-banner"><strong>🎄 Encomendas até 24/12</strong><span>Pedidos para produção de Natal sujeitos à disponibilidade.</span></div>
-      <DeadlineCountdown deadline={orderDeadline} />
-      <button className="cta" onClick={() => document.getElementById("menu")?.scrollIntoView({ behavior: "smooth" })}>Escolher meus doces</button>
-    </header>
-    <Bulbs />
-    <nav aria-label="Categorias" className="sticky-nav"><a href="#mousse">Mousse</a><a href="#cheesecake">Cheesecake</a><a href="#pave">Pavê</a></nav>
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (submitting) return;
 
-    <Sommelier menu={menu} onPick={recommend} />
-    <main id="menu" className="menu-content">
-      {menu.map((category, categoryIndex) => {
-        const selected = sizes[category.id] || "P";
-        return <motion.section id={category.id} key={category.id} initial={reduceMotion ? false : { opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.08 }} transition={{ duration: 0.5, delay: categoryIndex * 0.04 }}>
-          <div className="head"><h2>{category.nome}</h2><div className="sizes" role="group" aria-label={`Tamanho de ${category.nome}`}>{(["P", "G"] as Size[]).map((size) => <button key={size} type="button" aria-pressed={size === selected} onClick={() => setSizes((current) => ({ ...current, [category.id]: size }))}>{size}<span>{brl(category[size])}</span></button>)}</div></div>
-          {category.itens.map((item, itemIndex) => <motion.article className="item" key={item.sabor} initial={reduceMotion ? false : { opacity: 0, x: -12 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.12 }} transition={{ duration: 0.35, delay: itemIndex * 0.06 }}>
-            <Image className="foto" src={item.imagem} alt={`${category.nome} de ${item.sabor}`} width={210} height={140} loading="lazy" unoptimized />
-            <div className="item-copy"><h3>{item.sabor}</h3><p>{item.descricao}</p><small className="stock-hint">{item.ativo && item.estoque > 0 ? `${Math.max(0, item.estoque - cart.filter((entry) => entry.category === category.id && entry.flavor === item.sabor).length)} unidades disponíveis` : "Indisponível no momento"}</small></div>
-            <button className="order" type="button" disabled={!item.ativo || item.estoque <= cart.filter((entry) => entry.category === category.id && entry.flavor === item.sabor).length || deadlineReached} onClick={() => addToCart(category, item.sabor)}>{deadlineReached ? "Prazo encerrado" : !item.ativo || item.estoque <= cart.filter((entry) => entry.category === category.id && entry.flavor === item.sabor).length ? "Indisponível" : `Adicionar ${selected} · ${brl(category[selected])}`}</button>
-          </motion.article>)}
-        </motion.section>;
-      })}
-    </main>
+    const nextErrors = validate(form, today);
+    setErrors(nextErrors);
 
-    <AnimatePresence>
-      {quantity > 0 && !checkoutOpen && <motion.div className="cart-dock" initial={{ y: 100, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 100, opacity: 0 }}><div><strong>{quantity} {quantity === 1 ? "item" : "itens"} no pedido</strong><span>{brl(total)}</span></div><button onClick={() => setCheckoutOpen(true)}>Revisar e agendar <span>→</span></button></motion.div>}
-    </AnimatePresence>
+    const firstInvalid = FIELD_ORDER.find((key) => nextErrors[key]);
+    if (firstInvalid) {
+      document.getElementById(firstInvalid)?.focus();
+      return;
+    }
 
-    <AnimatePresence>
-      {checkoutOpen && <motion.div className="checkout-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={(event) => { if (event.target === event.currentTarget) setCheckoutOpen(false); }}>
-        <motion.section className="checkout-sheet" role="dialog" aria-modal="true" aria-labelledby="checkout-title" initial={reduceMotion ? false : { y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }} transition={{ type: "spring", damping: 28, stiffness: 280 }}>
-          <div className="checkout-top"><div><span className="checkout-kicker">DOCES DA CHRYS</span><h2 id="checkout-title">Finalizar encomenda</h2><p>Confira os itens e informe os dados para combinar seu pedido.</p></div><button className="close-checkout" onClick={() => setCheckoutOpen(false)} aria-label="Fechar">×</button></div>
-          <div className="checkout-scroll">
-            <div className="checkout-block"><h3>Seu pedido</h3>{cart.length === 0 ? <p className="empty-cart">Seu carrinho está vazio.</p> : cart.map((item) => <div className="cart-line" key={item.id}><div><strong>{item.categoryName} de {item.flavor}</strong><span>Tamanho {item.size} · {brl(item.price)}</span></div><button onClick={() => removeFromCart(item.id)} aria-label={`Remover ${item.flavor}`}>Remover</button></div>)}<div className="checkout-total"><span>Total dos produtos</span><strong>{brl(total)}</strong></div></div>
-            <div className="checkout-block"><h3>Seus dados</h3><div className="form-grid"><label className="field full">Nome completo<input autoComplete="name" value={customer.name} onChange={(e) => updateCustomer("name", e.target.value)} placeholder="Como podemos chamar você?" required /></label><label className="field full">WhatsApp para contato<input type="tel" autoComplete="tel" value={customer.phone} onChange={(e) => updateCustomer("phone", e.target.value)} placeholder="(61) 9 9999-9999" required /></label></div></div>
-            <div className="checkout-block"><h3>Como prefere receber?</h3><div className="choice-row"><button type="button" className={customer.fulfillment === "Entrega" ? "choice active" : "choice"} onClick={() => updateCustomer("fulfillment", "Entrega")}>♧ Entrega</button><button type="button" className={customer.fulfillment === "Retirada" ? "choice active" : "choice"} onClick={() => updateCustomer("fulfillment", "Retirada")}>⌂ Retirada</button></div>
-              {customer.fulfillment === "Entrega" && <div className="form-grid address-grid"><label className="field full">Rua / Avenida<input autoComplete="street-address" value={customer.street} onChange={(e) => updateCustomer("street", e.target.value)} placeholder="Nome da rua ou avenida" required /></label><label className="field">Número<input value={customer.number} onChange={(e) => updateCustomer("number", e.target.value)} placeholder="Nº" required /></label><label className="field">Bairro<input autoComplete="address-level3" value={customer.neighborhood} onChange={(e) => updateCustomer("neighborhood", e.target.value)} placeholder="Seu bairro" required /></label><label className="field full">Complemento (opcional)<input value={customer.complement} onChange={(e) => updateCustomer("complement", e.target.value)} placeholder="Apto, casa, bloco..." /></label><label className="field full">Ponto de referência (opcional)<input value={customer.reference} onChange={(e) => updateCustomer("reference", e.target.value)} placeholder="Próximo a..." /></label><p className="address-note">Entrega em Formosa – GO. Taxa fixa de entrega: <strong>{brl(deliveryFee)}</strong>. A loja confirmará a cobertura do endereço informado.</p></div>}
+    const payload: WelcomeFormData = {
+      ...form,
+      nome: form.nome.trim(),
+      email: form.email.trim().toLowerCase(),
+      cidade: form.cidade.trim(),
+    };
+
+    setSubmitting(true);
+    setSubmitError("");
+    try {
+      const result = onSubmit
+        ? await onSubmit(payload)
+        : await enviarCadastro(payload, honeypotRef.current?.value ?? "", Date.now() - openedAt.current);
+      setCoupon(result.coupon);
+      setCouponInfo(result);
+      setSubmitted(true);
+    } catch (e) {
+      setSubmitError(
+        e instanceof Error && e.message
+          ? e.message
+          : "Não foi possível concluir seu cadastro agora. Tente novamente em instantes.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const copyCoupon = async () => {
+    if (!coupon) return;
+    try {
+      await navigator.clipboard.writeText(coupon);
+      setCopied(true);
+      window.clearTimeout(copyTimer.current);
+      copyTimer.current = window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  return (
+    <div className="h-dvh w-full overflow-hidden bg-white font-sans text-slate-800">
+      <div className="flex h-full flex-col lg:grid lg:grid-cols-[0.92fr_1.08fr]">
+        {/* ------------------------------ Painel visual ------------------------------ */}
+        <aside
+          className="relative flex h-[210px] shrink-0 flex-col justify-between bg-cover bg-center p-5 text-white sm:h-[280px] sm:p-8 lg:h-full lg:p-10"
+          style={{
+            backgroundImage:
+              "linear-gradient(180deg, rgba(38,22,13,.08), rgba(35,19,11,.76)), url('/images/form/chrys-bg.jpg')",
+          }}
+        >
+          <img
+            src="/images/form/logo-chrys.svg"
+            alt="Doces da Chrys"
+            width={76}
+            height={76}
+            fetchPriority="high"
+            decoding="async"
+            className="h-auto w-[56px] object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,.35)] sm:w-[64px] lg:w-[84px]"
+          />
+
+          <div className="pb-0 lg:pb-8">
+            <p
+              key={quote.title}
+              aria-live="polite"
+              className="max-w-[440px] font-serif text-2xl leading-[1.12] sm:text-3xl lg:text-5xl"
+            >
+              {quote.title}
+            </p>
+            <p className="mt-2 text-xs font-light tracking-wide text-white/85 sm:mt-4 sm:text-sm">
+              {quote.subtitle}
+            </p>
+            <div
+              className="mt-4 flex items-center gap-1 sm:mt-7"
+              role="group"
+              aria-label="Frases"
+            >
+              {QUOTES.map((item, index) => (
+                <button
+                  key={item.title}
+                  type="button"
+                  aria-label={`Mostrar frase ${index + 1}`}
+                  aria-pressed={quoteIndex === index}
+                  onClick={() => setQuoteIndex(index)}
+                  // Área de toque maior (24px) com indicador visual pequeno
+                  className="group flex h-6 items-center focus:outline-none"
+                >
+                  <span
+                    className={`block h-2 rounded-full transition-all motion-reduce:transition-none group-focus-visible:ring-2 group-focus-visible:ring-white group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-black/40 ${
+                      quoteIndex === index
+                        ? "w-7 bg-white"
+                        : "w-2 bg-white/50 group-hover:bg-white/80"
+                    }`}
+                  />
+                </button>
+              ))}
             </div>
-            <div className="checkout-block"><h3>Agende sua encomenda</h3><div className="form-grid"><label className="field">Data desejada<input type="date" min={today()} max={orderDeadline} value={customer.date} onChange={(e) => updateCustomer("date", e.target.value)} required /></label><label className="field">Horário desejado<input type="time" value={customer.time} onChange={(e) => updateCustomer("time", e.target.value)} required /></label></div><p className="field-hint">Prazo máximo para encomendas de Natal: <strong>{dateLimitLabel}</strong>. Escolha uma data até esse limite. A produção e o horário serão confirmados pela loja.</p>{deadlineReached && <p className="deadline-error">O prazo de encomendas para produção de Natal foi encerrado.</p>}{customer.date && customer.date > orderDeadline && <p className="deadline-error">Selecione uma data até {dateLimitLabel}.</p>}</div>
-            <div className="checkout-block"><h3>Forma de pagamento</h3><div className="payment-options">{["Pix", "Dinheiro", "Cartão de crédito", "Cartão de débito"].map((method) => <button type="button" key={method} className={customer.payment === method ? "payment-option active" : "payment-option"} onClick={() => updateCustomer("payment", method)}><span className="payment-radio" />{method}</button>)}</div><p className="field-hint">O pagamento será combinado diretamente com a loja pelo WhatsApp.</p></div>
-            <div className="checkout-block"><h3>🎁 É um presente?</h3><button type="button" className={`gift-toggle${customer.gift ? " on" : ""}`} aria-pressed={!!customer.gift} onClick={() => updateCustomer("gift", customer.gift ? "" : "1")}>{customer.gift ? "Sim, vai com cartão de Natal" : "Toque para enviar com cartão de Natal"}</button>{customer.gift && <><div className="form-grid"><label className="field full">Para quem?<input value={customer.giftTo} maxLength={40} onChange={(e) => updateCustomer("giftTo", e.target.value)} placeholder="Nome de quem vai receber" /></label><label className="field full">Mensagem do cartão<textarea rows={3} maxLength={160} value={customer.giftMsg} onChange={(e) => updateCustomer("giftMsg", e.target.value)} placeholder="Escreva um recado carinhoso..." /></label></div><div className="gift-card" aria-label="Prévia do cartão"><small>🎄 Cartão de Natal</small><strong>Para {customer.giftTo || "você"},</strong><p>{customer.giftMsg || "Sua mensagem aparece aqui."}</p><em>Com carinho, {customer.name.split(" ")[0] || "—"} · Doces da Chrys</em></div></>}</div>
-            <div className="checkout-block"><h3>Alguma observação?</h3><label className="field"><span className="sr-only">Observações do pedido</span><textarea rows={3} value={customer.notes} onChange={(e) => updateCustomer("notes", e.target.value)} placeholder="Deixe aqui alguma informação importante..." /></label></div>
           </div>
-          <div className="checkout-footer"><div className="checkout-total"><span>Produtos</span><strong>{brl(total)}</strong></div>{customer.fulfillment === "Entrega" && <div className="checkout-total"><span>Taxa de entrega</span><strong>{brl(deliveryFee)}</strong></div>}<div className="checkout-total grand-total"><span>Total do pedido</span><strong>{brl(finalTotal)}</strong></div><button className="whatsapp-submit" type="button" disabled={!cart.length || deadlineReached || !dateIsValid || !customer.name.trim() || !customer.phone.trim() || !customer.time || (customer.fulfillment === "Entrega" && (!customer.street.trim() || !customer.number.trim() || !customer.neighborhood.trim()))} onClick={sendOrder}><span>Enviar encomenda pelo WhatsApp</span><b>↗</b></button><small>Prazo de encomendas: até 24/12. Seu pedido será enviado para conferência e só estará confirmado após o retorno da loja.</small></div>
-        </motion.section>
-      </motion.div>}
-    </AnimatePresence>
+        </aside>
 
-    <footer><Bulbs /><p className="feliz">Feliz Natal! 🎄</p><p className="brand">Doces da Chrys</p><p>Av. Valeriano de Castro, nº 200 · St. Central, Formosa – GO, 73801-100<br /><strong>Tel: <a href="tel:+5561998474648">(61) 9-9847-4648</a></strong></p><p><strong>Observação:</strong> as imagens são meramente ilustrativas. Os produtos são servidos em travessas de acrílico.</p></footer>
-  </div>;
+        {/* ------------------------------- Formulário ------------------------------- */}
+        <main className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain bg-[#fbf5ec] px-5 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-10 sm:py-10 lg:px-14">
+          <header className="flex flex-wrap items-center justify-between gap-4">
+            <img
+              src="/images/form/chrys.svg"
+              alt="Doces da Chrys"
+              width={190}
+              height={100}
+              decoding="async"
+              className="h-auto max-h-[72px] w-[140px] object-contain object-left sm:max-h-[100px] sm:w-[190px]"
+            />
+          </header>
+
+          <section className="mx-auto my-auto w-full max-w-[510px] py-8 sm:py-12">
+            {!submitted ? (
+              <form onSubmit={handleSubmit} noValidate>
+                {/* Campo-isca contra robôs: invisível para pessoas. Não preencha. */}
+                <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+                  <label htmlFor="hp_chrys">Não preencha este campo</label>
+                  <input ref={honeypotRef} id="hp_chrys" name="hp_chrys" type="text" tabIndex={-1} autoComplete="off" data-lpignore="true" data-1p-ignore="true" defaultValue="" />
+                </div>
+                <p className={`${eyebrowClass} mb-10 sm:mb-16`}>
+                  Oferta de boas-vindas
+                </p>
+                <h1 className="mb-3 font-serif text-3xl leading-tight text-[#E27889] sm:text-[2.7rem]">
+                  Permita-se um docinho por nossa conta
+                </h1>
+                <p className="mb-7 text-sm font-light leading-relaxed text-slate-500">
+                  Cadastre-se e ganhe um cupom para usar na próxima compra. Leva
+                  menos de um minuto.
+                </p>
+
+                <div className="mb-4">
+                  <Field
+                    id="nome"
+                    label="Nome completo"
+                    autoComplete="name"
+                    value={form.nome}
+                    error={errors.nome}
+                    disabled={submitting}
+                    onChange={(e) => update("nome", e.target.value)}
+                  />
+                </div>
+
+                <div className="mb-4">
+                  <Field
+                    id="whatsapp"
+                    label="WhatsApp / Celular"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel-national"
+                    value={form.whatsapp}
+                    error={errors.whatsapp}
+                    disabled={submitting}
+                    onChange={(e) =>
+                      update("whatsapp", formatPhone(e.target.value))
+                    }
+                  />
+                </div>
+
+                <div className="mb-4">
+                  <Field
+                    id="email"
+                    label="E-mail"
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    value={form.email}
+                    error={errors.email}
+                    disabled={submitting}
+                    onChange={(e) => update("email", e.target.value)}
+                  />
+                </div>
+
+                <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-[1fr_120px] sm:gap-3">
+                  <Field
+                    id="cidade"
+                    label="Cidade"
+                    autoComplete="address-level2"
+                    value={form.cidade}
+                    error={errors.cidade}
+                    disabled={submitting}
+                    onChange={(e) => update("cidade", e.target.value)}
+                  />
+
+                  <div>
+                    <div className="relative">
+                      <select
+                        id="uf"
+                        name="uf"
+                        autoComplete="address-level1"
+                        value={form.uf}
+                        disabled={submitting}
+                        aria-invalid={errors.uf ? true : undefined}
+                        aria-describedby={errors.uf ? "uf-error" : undefined}
+                        onChange={(e) => update("uf", e.target.value)}
+                        className={`${inputClass} appearance-none pr-10 text-black ${errors.uf ? "border-red-400" : "border-slate-200"}`}
+                      >
+                        <option value="" disabled hidden></option>
+                        {STATES.map((state) => (
+                          <option key={state} value={state}>
+                            {state}
+                          </option>
+                        ))}
+                      </select>
+                      <label htmlFor="uf" className={fixedLabelClass}>
+                        UF
+                      </label>
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 24 24"
+                        width="16"
+                        height="16"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                      >
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
+                    </div>
+                    {errors.uf && (
+                      <p
+                        id="uf-error"
+                        role="alert"
+                        className="mt-1 text-xs text-red-600"
+                      >
+                        {errors.uf}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="mb-2 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
+                  <Field
+                    id="nascimento"
+                    type="date"
+                    alwaysFloat
+                    min="1900-01-01"
+                    max={today}
+                    autoComplete="bday"
+                    value={form.nascimento}
+                    error={errors.nascimento}
+                    disabled={submitting}
+                    onChange={(e) => update("nascimento", e.target.value)}
+                    label={
+                      <>
+                        Nascimento <OptionalHint>(p/ seu mimo)</OptionalHint>
+                      </>
+                    }
+                  />
+
+                  <Field
+                    id="cpf"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    value={form.cpf}
+                    error={errors.cpf}
+                    disabled={submitting}
+                    onChange={(e) => update("cpf", formatCpf(e.target.value))}
+                    label={
+                      <>
+                        CPF <OptionalHint>(opcional)</OptionalHint>
+                      </>
+                    }
+                  />
+                </div>
+
+                <div className="my-5">
+                  <label
+                    className={`flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed ${errors.consent ? "text-red-700" : "text-slate-500"}`}
+                  >
+                    <input
+                      id="consent"
+                      name="consent"
+                      type="checkbox"
+                      checked={form.consent}
+                      disabled={submitting}
+                      aria-invalid={errors.consent ? true : undefined}
+                      aria-describedby={
+                        errors.consent ? "consent-error" : undefined
+                      }
+                      onChange={(e) => update("consent", e.target.checked)}
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-[#E27889]"
+                    />
+                    <span>
+                      Autorizo a Doces da Chrys a usar meus dados para enviar
+                      ofertas e novidades, conforme a{" "}
+                      <a
+                        className="text-[#E27889] underline underline-offset-2"
+                        href="/politica-de-privacidade"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Política de Privacidade
+                      </a>
+                      . Posso cancelar quando quiser.
+                    </span>
+                  </label>
+                  {errors.consent && (
+                    <p
+                      id="consent-error"
+                      role="alert"
+                      className="mt-1 pl-[26px] text-xs text-red-600"
+                    >
+                      {errors.consent}
+                    </p>
+                  )}
+                </div>
+
+                {submitError && (
+                  <p
+                    role="alert"
+                    className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700"
+                  >
+                    {submitError}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="h-[55px] w-full rounded-lg bg-[#E27889] text-sm font-semibold tracking-wide text-white transition hover:-translate-y-0.5 hover:bg-[#68432f] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#895a3c]/20 disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                >
+                  {submitting ? "Enviando..." : "Quero meu mimo"}
+                </button>
+
+                <p className="mt-4 text-center text-[11px] font-light leading-relaxed text-slate-400">
+                  Tratamento de dados conforme a LGPD (Lei nº 13.709/2018) e
+                  nossa{" "}
+                  <a
+                    className="text-[#E27889] underline underline-offset-2"
+                    href="/politica-de-privacidade"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Política de Privacidade
+                  </a>
+                  . Não compartilhamos seus dados com terceiros.
+                </p>
+              </form>
+            ) : (
+              <div ref={successRef} tabIndex={-1} className="outline-none">
+                <p className={`${eyebrowClass} mb-3`}>Presente liberado</p>
+                <h2 className="font-serif text-3xl text-[#E27889] sm:text-4xl">
+                  Tudo certo!
+                </h2>
+                <p className="mb-6 mt-3 text-sm text-slate-500">
+                  Seu mimo de boas-vindas está liberado. Aproveite:
+                </p>
+
+                <CupomTicket
+                  codigo={coupon}
+                  descricao={couponInfo?.descricao || "Presente de boas-vindas"}
+                  validadeBr={couponInfo?.validadeBr}
+                />
+                <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                  <a
+                    href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Olá! Quero fazer um pedido usando meu cupom ${coupon} da Doces da Chrys.`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex min-h-[48px] flex-1 items-center justify-center rounded-lg bg-[#1faa59] px-4 text-sm font-semibold text-white transition hover:bg-[#188f4a]"
+                  >
+                    Pedir pelo WhatsApp
+                    <span className="sr-only">(abre em nova aba)</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={copyCoupon}
+                    className={`${secondaryButtonClass} min-h-[48px]`}
+                  >
+                    <span aria-live="polite">
+                      {copied ? "Copiado!" : "Copiar código"}
+                    </span>
+                  </button>
+                </div>
+
+                <p className="mt-5 text-sm text-slate-500">
+                  Guarde seu cupom: salve na galeria, baixe em PDF ou compartilhe.
+                </p>
+                <CupomAcoes
+                  cupom={{ codigo: coupon, descricao: couponInfo?.descricao || "Presente de boas-vindas", validadeBr: couponInfo?.validadeBr || "", nome: form.nome.trim().split(/\s+/)[0] }}
+                  link={couponInfo?.link}
+                />
+                {couponInfo?.link && (
+                  <p className="mt-1 text-xs text-slate-500">
+                    Seu cupom também fica salvo em{" "}
+                    <a href={couponInfo.link} className="font-semibold text-[#B8475A] underline">
+                      uma página só sua
+                    </a>
+                    . Guarde esse link.
+                  </p>
+                )}
+                <p className="mt-3 text-xs text-slate-400">
+                  *Válido conforme as condições da promoção. Uso único, um cupom por cliente.
+                </p>
+              </div>
+            )}
+          </section>
+        </main>
+      </div>
+    </div>
+  );
+}
+
+/** O Next não aceita props em páginas; o formulário continua aceitando `onSubmit` se for reutilizado em outro lugar. */
+export default function Page() {
+  return <DocesDaChrysWelcomeForm />;
 }

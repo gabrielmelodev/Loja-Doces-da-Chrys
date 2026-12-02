@@ -1,6 +1,10 @@
-const CACHE_NAME = "doces-da-chrys-static-v1";
+const CACHE_NAME = "doces-da-chrys-static-v2";
 const STATIC_ASSETS = [
   "/icons/icon.svg",
+  "/icons/icon-192.png",
+  "/icons/icon-512.png",
+  "/icons/icon-maskable-512.png",
+  "/icons/apple-touch-icon.png",
   "/images/banner.jpg",
   "/images/mousse-1.jpg",
   "/images/mousse-2.jpg",

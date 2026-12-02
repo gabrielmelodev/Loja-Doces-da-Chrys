@@ -7,7 +7,15 @@ export const metadata: Metadata = {
   description: "Mousses, cheesecakes e pavês feitos sob encomenda para a sua ceia. Escolha o sabor, o tamanho e peça pelo WhatsApp.",
   applicationName: "Doces da Chrys",
   appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Doces da Chrys" },
-  icons: { icon: "/icons/icon.svg", apple: "/icons/icon.svg" },
+  icons: {
+    icon: [
+      { url: "/icons/icon.svg", type: "image/svg+xml" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    // O iPhone só aceita PNG como ícone da tela inicial.
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  other: { "mobile-web-app-capable": "yes" },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#8f0f16" };
