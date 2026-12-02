@@ -2,37 +2,184 @@
   "prazoEncomendas": "2026-12-24",
   "taxaEntrega": 10,
   "entregaAtiva": true,
-  "controleProducao": {
-    "capacidadeDiaria": 20,
-    "observacao": "Ajuste a capacidade conforme a equipe e a produção do dia. O controle global de pedidos exige backend/banco de dados."
+  "caixaNatal": {
+    "ativo": true,
+    "capacidade": 24,
+    "camadas": 2,
+    "unidadesPorCamada": 12,
+    "volumeMl": 50,
+    "precoUnidade": 12,
+    "sabores": ["Pêssego", "Morango", "Frutas Vermelhas", "Suspiro", "Ameixa"]
   },
-  "produtos": {
-    "mousse": {
-      "P": 140,
+  "categorias": [
+    {
+      "id": "mousse",
+      "nome": "Mousse",
+      "icone": "🍮",
+      "M": 140,
       "G": 160,
-      "itens": {
-        "Limão": { "estoque": 20, "ativo": true },
-        "Morango": { "estoque": 20, "ativo": true },
-        "Maracujá": { "estoque": 20, "ativo": true }
-      }
+      "itens": [
+        {
+          "sabor": "Limão",
+          "descricao": "Creme clássico e refrescante, preparado com uma base suave e o toque cítrico do limão, resultando em uma mousse leve, equilibrada e cheia de aroma.",
+          "imagem": "/images/mousse-1.jpg",
+          "ativo": true
+        },
+        {
+          "sabor": "Morango",
+          "descricao": "Creme tradicional de textura leve e aveludada, preparado com uma base doce e enriquecido com morangos frescos, que realçam seu sabor natural e irresistível.",
+          "imagem": "/images/mousse-2.jpg",
+          "ativo": true
+        },
+        {
+          "sabor": "Maracujá",
+          "descricao": "Creme aerado e delicado, elaborado com uma base cremosa e maracujá puro, proporcionando frescor e um contraste elegante entre doçura e acidez.",
+          "imagem": "/images/mousse-3.jpg",
+          "ativo": true
+        }
+      ]
     },
-    "cheesecake": {
-      "P": 150,
+    {
+      "id": "cheesecake",
+      "nome": "Cheesecake",
+      "icone": "🍰",
+      "M": 150,
       "G": 180,
-      "itens": {
-        "Morango": { "estoque": 20, "ativo": true },
-        "Maracujá": { "estoque": 20, "ativo": true },
-        "Creme de Ninho": { "estoque": 20, "ativo": true }
-      }
+      "itens": [
+        {
+          "sabor": "Morango",
+          "descricao": "Um clássico irresistível: base amanteigada crocante, creme delicadamente cremoso e uma generosa cobertura de morangos frescos em calda artesanal.",
+          "imagem": "/images/cheesecake-1.jpg",
+          "ativo": true
+        },
+        {
+          "sabor": "Maracujá",
+          "descricao": "Perfeitamente equilibrado entre doçura e acidez, combina um creme suave com o sabor vibrante do maracujá puro. Finalizado com calda artesanal e sementes crocantes.",
+          "imagem": "/images/cheesecake-2.jpg",
+          "ativo": true
+        },
+        {
+          "sabor": "Creme de Ninho",
+          "descricao": "Cremoso, delicado e marcante: um recheio suave inspirado no sabor inconfundível do Leite Ninho, sobre uma base crocante amanteigada, finalizado com uma leve chuva de leite em pó.",
+          "imagem": "/images/cheesecake-3.jpg",
+          "ativo": true
+        }
+      ]
     },
-    "pave": {
-      "P": 140,
+    {
+      "id": "pave",
+      "nome": "Pavê",
+      "icone": "🥧",
+      "M": 140,
       "G": 170,
-      "itens": {
-        "Tradicional": { "estoque": 20, "ativo": true },
-        "Abacaxi": { "estoque": 20, "ativo": true },
-        "Morango": { "estoque": 20, "ativo": true }
-      }
+      "itens": [
+        {
+          "sabor": "Tradicional",
+          "descricao": "Camadas suaves de biscoito delicadamente embebidas em leite, intercaladas por um creme aveludado e finalizadas com uma ganache de chocolate brilhante.",
+          "imagem": "/images/pave-1.jpg",
+          "ativo": true
+        },
+        {
+          "sabor": "Abacaxi",
+          "descricao": "Creme leve com abacaxi caramelizado, entrelaçado por camadas de biscoito e finalizado com um creme branco aerado, decorado com pedaços extras de abacaxi caramelizado.",
+          "imagem": "/images/pave-2.jpg",
+          "ativo": true
+        },
+        {
+          "sabor": "Morango",
+          "descricao": "Creme leve combinado a morangos frescos, disposto em camadas harmoniosas de biscoito e finalizado com um delicado toque de geleia artesanal.",
+          "imagem": "/images/pave-3.jpg",
+          "ativo": true
+        },
+        {
+          "sabor": "Encantos de Neve com Suspiro",
+          "nomeExibicao": "Encantos de Neve com Suspiro",
+          "descricao": "Camadas delicadas de creme de Ninho com o toque especial do creme da Chrys, intercaladas com suspiros leves e crocantes.",
+          "imagem": "/images/pave-4.png",
+          "ativo": true
+        }
+      ]
+    },
+    {
+      "id": "pudim",
+      "nome": "Pudim",
+      "icone": "🍮",
+      "M": 160,
+      "G": 190,
+      "itens": [
+        {
+          "sabor": "Tradicional",
+          "nomeExibicao": "Pudim Tradicional",
+          "descricao": "Um clássico irresistível! Pudim cremoso, com textura delicada e sabor suave, coberto por uma deliciosa calda de caramelo dourada.",
+          "imagem": "/images/pudim-1.jpeg",
+          "ativo": true
+        },
+        {
+          "sabor": "Frutas Vermelhas e Suspiro",
+          "nomeExibicao": "Pudim de Frutas Vermelhas e Suspiro",
+          "descricao": "Um pudim cremoso e delicado, acompanhado de uma deliciosa cobertura de frutas que traz frescor, cor e um toque especial de sabor.",
+          "imagem": "/images/pudim-2.jpeg",
+          "ativo": true
+        },
+        {
+          "sabor": "Maracuja",
+          "nomeExibicao": "Pudim de Maracuja",
+          "descricao": "Um pudim cremoso e delicado, acompanhado de uma deliciosa cobertura de frutas que traz frescor, cor e um toque especial de sabor.",
+          "imagem": "/images/pudim-3.webp",
+          "ativo": true
+        },
+        {
+          "sabor": "Morango",
+          "nomeExibicao": "Pudim de Morango",
+          "descricao": "Um pudim cremoso e delicado, acompanhado de uma deliciosa cobertura de frutas que traz frescor, cor e um toque especial de sabor.",
+          "imagem": "/images/pudim-4.jpg",
+          "ativo": true
+        }
+      ]
+    },
+    {
+      "id": "encantos-de-neve",
+      "nome": "Encantos de Neve",
+      "icone": "❄️",
+      "M": 160,
+      "G": 190,
+      "itens": [
+        {
+          "sabor": "Pêssego",
+          "nomeExibicao": "Encantos de Pêssego",
+          "descricao": "A suavidade do creme de Ninho combinada com o toque delicado do creme da Doces da Chrys e pedaços de pêssego, trazendo uma combinação leve, doce e irresistível.",
+          "imagem": "/images/neve-4.png",
+          "ativo": true
+        },
+        {
+          "sabor": "Morango",
+          "nomeExibicao": "Encantos de Morango",
+          "descricao": "Uma deliciosa combinação de creme de Ninho com o toque especial do creme da Doces da Chrys e o sabor marcante dos morangos, perfeita para quem ama uma sobremesa delicada e cremosa.",
+          "imagem": "/images/neve-5.png",
+          "ativo": true
+        },
+        {
+          "sabor": "Frutas Vermelhas",
+          "nomeExibicao": "Encantos de Frutas Vermelhas",
+          "descricao": "A cremosidade do creme de Ninho com o toque especial do creme da Doces da Chrys, harmonizada com uma deliciosa combinação de frutas vermelhas. Um equilíbrio perfeito entre o doce e o levemente azedinho.",
+          "imagem": "/images/neve-2.png",
+          "ativo": true
+        },
+        {
+          "sabor": "Suspiro",
+          "nomeExibicao": "Encantos de Suspiro",
+          "descricao": "A delicadeza do creme de Ninho com o toque especial do creme da Doces da Chrys, acompanhada da leveza e crocância dos suspiros. Uma sobremesa suave, delicada e encantadora.",
+          "imagem": "/images/neve-3.png",
+          "ativo": true
+        },
+        {
+          "sabor": "Ameixa",
+          "nomeExibicao": "Encantos de Ameixa",
+          "descricao": "A combinação do cremoso creme de Ninho com o toque especial do creme da Doces da Chrys e o sabor inconfundível da ameixa. Uma mistura sofisticada, suave e cheia de personalidade.",
+          "imagem": "/images/neve-1.png",
+          "ativo": true
+        }
+      ]
     }
-  }
+  ]
 }
