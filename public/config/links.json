@@ -3,6 +3,7 @@
   "descricao": "Mousses, cheesecakes e pavês feitos com carinho · Formosa – GO",
   "mensagemWhatsapp": "Olá! Vim pelo link da bio e gostaria de fazer uma encomenda.",
   "botoes": [
+    { "rotulo": "Ver cardápio", "url": "/cardapio", "icone": "doce" },
     { "rotulo": "Fazer encomenda de Natal", "url": "/natal", "icone": "doce", "destaque": true },
     { "rotulo": "Ganhe seu cupom de boas-vindas", "url": "/", "icone": "presente" },
     { "rotulo": "Acompanhar meu pedido", "url": "/acompanhar", "icone": "caixa" },

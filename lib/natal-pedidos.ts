@@ -1,3 +1,4 @@
+import { randomInt } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { DATA_DIR } from "./paths";
@@ -18,9 +19,15 @@ async function gravarContador(valor: number) {
   await fs.rename(temporario, CONTADOR_FILE);
 }
 
-/** Gera números sequenciais sem usar Supabase. */
+function gerarCodigoAlternativo() {
+  return String(randomInt(1_000_000_000, 10_000_000_000));
+}
+
+/** Gera números sequenciais em disco e usa um código aleatório em hospedagem sem disco gravável. */
 export async function proximoNumeroPedido(): Promise<string> {
   return exclusivo(async () => {
+    if (process.env.VERCEL) return gerarCodigoAlternativo();
+
     let atual = 0;
     try {
       const valor: unknown = JSON.parse(await fs.readFile(CONTADOR_FILE, "utf8"));
@@ -29,14 +36,26 @@ export async function proximoNumeroPedido(): Promise<string> {
       }
       atual = valor;
     } catch (e) {
-      if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
+      const code = (e as NodeJS.ErrnoException).code;
+      if (code === "EROFS" || code === "EACCES" || code === "EPERM" || code === "ENOTDIR") {
+        return gerarCodigoAlternativo();
+      }
+      if (code !== "ENOENT") throw e;
     }
 
     const seguinte = atual + 1;
     if (!Number.isSafeInteger(seguinte)) {
       throw new Error("Limite do contador de pedidos atingido.");
     }
-    await gravarContador(seguinte);
-    return String(seguinte).padStart(2, "0");
+    try {
+      await gravarContador(seguinte);
+      return String(seguinte).padStart(2, "0");
+    } catch (e) {
+      const code = (e as NodeJS.ErrnoException).code;
+      if (code === "EROFS" || code === "EACCES" || code === "EPERM" || code === "ENOTDIR") {
+        return gerarCodigoAlternativo();
+      }
+      throw e;
+    }
   });
 }

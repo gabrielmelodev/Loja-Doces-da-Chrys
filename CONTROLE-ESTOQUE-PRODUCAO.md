@@ -57,7 +57,7 @@ Não remova as chaves nem altere os nomes dos sabores sem atualizar também o ca
 
 ## Pedido pelo WhatsApp
 
-Cada novo pedido recebe um número sequencial, exibido com pelo menos dois dígitos (01, 02, 03...). O contador é gravado em `data/pedido-numero.json`, sem usar o Supabase. A sequência só permanece entre publicações/reinicializações se a hospedagem tiver disco persistente; em hospedagem serverless, o arquivo pode ser temporário.
+Cada novo pedido recebe um número. Em hospedagens com disco gravável, ele é sequencial e fica em `data/pedido-numero.json`; na Vercel ou quando não há permissão de gravação, é gerado um código aleatório para que o envio pelo WhatsApp continue funcionando.
 
 Para entregas, o endereço escrito acompanha o pedido e o botão **Enviar localização em outra mensagem** abre uma segunda mensagem do WhatsApp somente com o link do mapa.
 
