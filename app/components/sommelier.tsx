@@ -9,9 +9,9 @@ const TAGS: Record<string, string[]> = {
   "pave:Tradicional": ["doce", "cremoso"], "pave:Abacaxi": ["frutas", "cremoso"], "pave:Morango": ["frutas", "doce", "cremoso"],
 };
 const QUIZ: { q: string; o: [string, string[]][] }[] = [
-  { q: "Qual é o clima da sua ceia?", o: [["🕯️ Aconchegante", ["doce", "cremoso"]], ["🧊 Fresquinha", ["citrico", "leve"]], ["✨ Bem festiva", ["frutas"]]] },
-  { q: "Qual textura você ama?", o: [["Cremosa", ["cremoso"]], ["Leve e aerada", ["leve"]], ["Com base crocante", ["crocante"]]] },
-  { q: "E o sabor?", o: [["Bem docinho", ["doce"]], ["Frutado", ["frutas"]], ["Azedinho", ["citrico"]]] },
+  { q: "A ceia está quase pronta! Qual clima combina com a sua noite?", o: [["🕯️ Aconchegante e cremosa", ["doce", "cremoso"]], ["❄️ Leve e refrescante", ["citrico", "leve"]], ["🎄 Cheia de frutas", ["frutas"]]] },
+  { q: "O Noel abriu a travessa... qual textura ele encontra?", o: [["🥄 Bem cremosa", ["cremoso"]], ["☁️ Leve e aerada", ["leve"]], ["🍪 Com base crocante", ["crocante"]]] },
+  { q: "Qual sabor vai ganhar a estrela da noite?", o: [["🍯 Docinho e aconchegante", ["doce"]], ["🍓 Frutado e festivo", ["frutas"]], ["🍋 Azedinho refrescante", ["citrico"]]] },
 ];
 
 export default function Sommelier({ menu, onPick }: { menu: Cat[]; onPick: (cat: string, flavor: string) => void }) {
@@ -28,10 +28,12 @@ export default function Sommelier({ menu, onPick }: { menu: Cat[]; onPick: (cat:
   }
   return (
     <section className="sommelier" aria-live="polite">
-      <span className="kicker">Sommelier de sobremesas</span>
-      <h2>Qual doce é a cara da sua ceia?</h2>
+      <span className="kicker">🎄 Brincadeira da ceia</span>
+      <h2>Ajude o Papai Noel a escolher sua sobremesa!</h2>
       {!done ? (
         <>
+          <p className="intro">Responda a 3 perguntinhas e descubra qual doce combina com o seu Natal.</p>
+          <p className="progress">Rodada {step + 1} de {QUIZ.length}</p>
           <p className="q">{QUIZ[step].q}</p>
           <div className="opts">{QUIZ[step].o.map(([label, t]) => <button key={label} type="button" onClick={() => { setTags((c) => [...c, ...t]); setStep(step + 1); }}>{label}</button>)}</div>
           <div className="dots">{QUIZ.map((_, i) => <i key={i} className={i <= step ? "on" : ""} />)}</div>
@@ -39,9 +41,9 @@ export default function Sommelier({ menu, onPick }: { menu: Cat[]; onPick: (cat:
       ) : best && (
         <div className="result">
           <Image src={best.imagem} alt={`${best.cat.nome} de ${best.sabor}`} width={210} height={140} unoptimized />
-          <div><small>Combina com você</small><strong>{best.cat.nome} de {best.sabor}</strong>
-            <button type="button" className="cta" onClick={() => onPick(best!.cat.id, best!.sabor)}>Quero esse!</button>
-            <button type="button" className="again" onClick={() => { setTags([]); setStep(0); }}>Refazer</button></div>
+          <div><small>🎁 Seu doce para a ceia</small><strong>{best.cat.nome} de {best.sabor}</strong>
+            <button type="button" className="cta" onClick={() => onPick(best!.cat.id, best!.sabor)}>Colocar na sacola</button>
+            <button type="button" className="again" onClick={() => { setTags([]); setStep(0); }}>Brincar de novo</button></div>
         </div>
       )}
     </section>
