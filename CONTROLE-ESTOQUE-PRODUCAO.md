@@ -44,6 +44,8 @@ Na página `/natal`, escolha 12 potinhos para fechar uma caixa por R$ 144 ou con
 
 Os preços ficam nos campos `M` e `G` da categoria.
 
+No Pudim, os valores M e G são R$ 100 e R$ 120 para o sabor Tradicional. Nos demais sabores, a cobertura custa R$ 20 adicionais por unidade. Esse valor é aplicado automaticamente e identificado como cobertura no cardápio, na sacola e na mensagem do WhatsApp.
+
 Os produtos podem ser adicionados ao pedido sem limite de quantidade. A caixa de Natal pode ser adicionada com 12 ou 24 potinhos.
 
 ## Publicação da alteração

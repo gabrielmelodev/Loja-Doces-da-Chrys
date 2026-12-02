@@ -17,6 +17,8 @@ import ChristmasBackdrop from "../components/christmas-backdrop";
 type CategoryId = string;
 type Size = "M" | "G";
 
+const PUDIM_COBERTURA_ADICIONAL = 20;
+
 type SaborCaixa = { sabor: string; nome: string; quantidade: number };
 
 type Product = {
@@ -26,6 +28,7 @@ type Product = {
   nomeExibicao: string;
   size: Size | "50 ml";
   price: number;
+  coberturaAdicional?: number;
   caixaNatal?: {
     unidades: number;
     camadas: number;
@@ -406,8 +409,6 @@ export default function HomePage() {
     neighborhood: "",
     complement: "",
     reference: "",
-    date: "",
-    time: "",
     payment: "Pix",
     notes: "",
     gift: "",
@@ -543,11 +544,6 @@ export default function HomePage() {
 
   const deadlineReached = today() > orderDeadline;
 
-  const dateIsValid =
-    !!customer.date &&
-    customer.date >= today() &&
-    customer.date <= orderDeadline;
-
   const dateLimitLabel = orderDeadline.split("-").reverse().join("/");
 
   const updateCustomer = (field: keyof typeof customer, value: string) =>
@@ -558,10 +554,8 @@ export default function HomePage() {
   const formIncomplete =
     !cart.length ||
     deadlineReached ||
-    !dateIsValid ||
     !customer.name.trim() ||
     !customer.phone.trim() ||
-    !customer.time ||
     (needsAddress &&
       (!customer.street.trim() ||
         !customer.number.trim() ||
@@ -573,7 +567,11 @@ export default function HomePage() {
     if (!item || !item.ativo) return;
 
     const size = sizes[category.id] || "M";
-    const price = Number(category[size]);
+    const coberturaAdicional =
+      category.id === "pudim" && flavor !== "Tradicional"
+        ? PUDIM_COBERTURA_ADICIONAL
+        : 0;
+    const price = Number(category[size]) + coberturaAdicional;
 
     if (!Number.isFinite(price) || price <= 0) {
       console.error("Preço inválido:", {
@@ -596,7 +594,7 @@ export default function HomePage() {
 
     setToast({
       id: Date.now(),
-      text: `${nomeExibicao} (${size}) adicionado`,
+      text: `${nomeExibicao} (${size}) adicionado${coberturaAdicional ? ` · cobertura ${brl(coberturaAdicional)}` : ""}`,
     });
 
     setCart((current) => [
@@ -608,6 +606,7 @@ export default function HomePage() {
         nomeExibicao,
         size,
         price,
+        coberturaAdicional,
       },
     ]);
   }
@@ -721,14 +720,14 @@ export default function HomePage() {
             .join(", ");
           return `• Caixa de Natal — ${item.caixaNatal.unidades} unidades de ${item.caixaNatal.volumeMl} ml (${item.caixaNatal.camadas} camadas de ${item.caixaNatal.unidadesPorCamada}, ${brl(item.caixaNatal.precoUnidade)} cada): ${sabores} — ${brl(item.price)}`;
         }
-        return `• ${item.nomeExibicao} — tamanho ${item.size} — ${brl(item.price)}`;
+        return `• ${item.nomeExibicao} — tamanho ${item.size}${item.coberturaAdicional ? ` (cobertura ${brl(item.coberturaAdicional)})` : ""} — ${brl(item.price)}`;
       });
 
       const address = needsAddress
         ? `\n*Endereço:* ${customer.street}, ${customer.number} — ${customer.neighborhood}${customer.complement ? `, ${customer.complement}` : ""}${customer.reference ? `\n*Referência:* ${customer.reference}` : ""}`
         : "\n*Retirada:* combinar local com a loja";
 
-      const message = `Olá! Gostaria de confirmar esta encomenda da Doces da Chrys.\n\n*PEDIDO Nº ${codigo}*\n\n${lines.join("\n")}\n\n*Subtotal dos produtos: ${brl(total)}*\n*Taxa de entrega: ${brl(deliveryFee)}*\n*TOTAL: ${brl(finalTotal)}*\n\n*DADOS DO CLIENTE*\n*Nome:* ${customer.name}\n*Telefone:* ${customer.phone}${address}\n*Data agendada:* ${customer.date.split("-").reverse().join("/")}\n*Horário desejado:* ${customer.time}\n*Forma de pagamento:* ${customer.payment}${customer.notes.trim() ? `\n*Observações:* ${customer.notes}` : ""}${customer.gift ? `\n\n*🎁 É PRESENTE!*\n*Para:* ${customer.giftTo || "—"}\n*Cartão de Natal:* ${customer.giftMsg || "—"}` : ""}\n\nPor favor, confirme a disponibilidade, o valor final e os detalhes para pagamento. Obrigado(a)!`;
+      const message = `Olá! Gostaria de confirmar esta encomenda da Doces da Chrys.\n\n*PEDIDO Nº ${codigo}*\n\n${lines.join("\n")}\n\n*Subtotal dos produtos: ${brl(total)}*\n*Taxa de entrega: ${brl(deliveryFee)}*\n*TOTAL: ${brl(finalTotal)}*\n\n*DADOS DO CLIENTE*\n*Nome:* ${customer.name}\n*Telefone:* ${customer.phone}${address}\n*Data e horário:* combinar com a loja pelo WhatsApp\n*Forma de pagamento:* ${customer.payment}${customer.notes.trim() ? `\n*Observações:* ${customer.notes}` : ""}${customer.gift ? `\n\n*🎁 É PRESENTE!*\n*Para:* ${customer.giftTo || "—"}\n*Cartão de Natal:* ${customer.giftMsg || "—"}` : ""}\n\nPor favor, confirme a disponibilidade, o valor final e os detalhes para pagamento. Obrigado(a)!`;
 
       const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`;
       if (popup) popup.location.href = url;
@@ -978,6 +977,11 @@ export default function HomePage() {
 
               {category.itens.map((item, itemIndex) => {
                 const unavailable = !item.ativo;
+                const coberturaAdicional =
+                  category.id === "pudim" && item.sabor !== "Tradicional"
+                    ? PUDIM_COBERTURA_ADICIONAL
+                    : 0;
+                const selectedPrice = category[selected] + coberturaAdicional;
 
                 return (
                   <motion.article
@@ -1010,6 +1014,11 @@ export default function HomePage() {
                         className={`mt-0.5 line-clamp-3 text-[14px] leading-snug ${muted}`}
                       >
                         {item.descricao}
+                        {coberturaAdicional > 0 && (
+                          <span className="font-semibold">
+                            {" "}Cobertura adicional de {brl(coberturaAdicional)} incluída no valor.
+                          </span>
+                        )}
                       </p>
 
                     </div>
@@ -1024,7 +1033,7 @@ export default function HomePage() {
                         ? "Prazo encerrado"
                         : unavailable
                           ? "Indisponível"
-                          : `Adicionar ${selected} · ${brl(category[selected])}`}
+                          : `Adicionar ${selected} · ${brl(selectedPrice)}`}
                     </button>
                   </motion.article>
                 );
@@ -1346,7 +1355,7 @@ export default function HomePage() {
                           <span className={`text-[13px] ${muted}`}>
                             {item.caixaNatal
                               ? `${item.caixaNatal.unidades} unidades · ${item.caixaNatal.camadas} camadas de ${item.caixaNatal.unidadesPorCamada} · ${item.caixaNatal.volumeMl} ml · ${brl(item.caixaNatal.precoUnidade)} cada`
-                              : `Tamanho ${item.size} · ${brl(item.price)}`}
+                              : `Tamanho ${item.size}${item.coberturaAdicional ? ` · cobertura ${brl(item.coberturaAdicional)}` : ""} · ${brl(item.price)}`}
                           </span>
                           {item.caixaNatal && (
                             <span className={`block text-xs ${muted}`}>
@@ -1509,50 +1518,20 @@ export default function HomePage() {
                 </div>
 
                 <div className={block}>
-                  <h3 className={blockTitle}>Agende sua encomenda</h3>
-
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <label className={fieldLabel}>
-                      Data desejada
-                      <input
-                        className={input}
-                        type="date"
-                        min={today()}
-                        max={orderDeadline}
-                        value={customer.date}
-                        onChange={(e) => updateCustomer("date", e.target.value)}
-                        required
-                      />
-                    </label>
-
-                    <label className={fieldLabel}>
-                      Horário desejado
-                      <input
-                        className={input}
-                        type="time"
-                        value={customer.time}
-                        onChange={(e) => updateCustomer("time", e.target.value)}
-                        required
-                      />
-                    </label>
-                  </div>
-
+                  <h3 className={blockTitle}>Data e horário</h3>
+                  <p className={`text-[14px] leading-snug ${muted}`}>
+                    A data e o horário da entrega serão combinados com você pelo
+                    WhatsApp. Se preferir, também pode retirar o pedido na loja.
+                  </p>
                   <p className={`mt-2.5 text-[13px] leading-snug ${muted}`}>
-                    Prazo máximo para encomendas de Natal:{" "}
-                    <strong>{dateLimitLabel}</strong>. Escolha uma data até esse
-                    limite. A produção e o horário serão confirmados pela loja.
+                    Último dia para fazer encomendas de Natal:{" "}
+                    <strong>{dateLimitLabel}</strong>.
                   </p>
 
                   {deadlineReached && (
                     <p className="mt-2 text-[13px] font-medium text-[#b1263a]">
                       O prazo de encomendas para produção de Natal foi
                       encerrado.
-                    </p>
-                  )}
-
-                  {customer.date && customer.date > orderDeadline && (
-                    <p className="mt-2 text-[13px] font-medium text-[#b1263a]">
-                      Selecione uma data até {dateLimitLabel}.
                     </p>
                   )}
                 </div>
@@ -1564,8 +1543,6 @@ export default function HomePage() {
                     {[
                       "Pix",
                       "Dinheiro",
-                      "Cartão de crédito",
-                      "Cartão de débito",
                     ].map((method) => (
                       <button
                         type="button"

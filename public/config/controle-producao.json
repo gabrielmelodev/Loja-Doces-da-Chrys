@@ -104,8 +104,8 @@
       "id": "pudim",
       "nome": "Pudim",
       "icone": "🍮",
-      "M": 160,
-      "G": 190,
+      "M": 100,
+      "G": 120,
       "itens": [
         {
           "sabor": "Tradicional",
