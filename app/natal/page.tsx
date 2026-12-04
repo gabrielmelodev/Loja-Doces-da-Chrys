@@ -17,6 +17,11 @@ import ChristmasBackdrop from "../components/christmas-backdrop";
 type CategoryId = string;
 type Size = "M" | "G";
 
+const SIZE_LABELS: Record<Size, string> = {
+  M: "M · 1 L",
+  G: "G · 2 L",
+};
+
 const PUDIM_COBERTURA_ADICIONAL = 20;
 
 type SaborCaixa = { sabor: string; nome: string; quantidade: number };
@@ -38,6 +43,9 @@ type Product = {
     composicao: SaborCaixa[];
   };
 };
+
+const sizeLabel = (size: Product["size"]) =>
+  size === "50 ml" ? size : SIZE_LABELS[size];
 
 type MenuItem = {
   sabor: string;
@@ -594,7 +602,7 @@ export default function HomePage() {
 
     setToast({
       id: Date.now(),
-      text: `${nomeExibicao} (${size}) adicionado${coberturaAdicional ? ` · cobertura ${brl(coberturaAdicional)}` : ""}`,
+      text: `${nomeExibicao} (${sizeLabel(size)}) adicionado${coberturaAdicional ? ` · cobertura ${brl(coberturaAdicional)}` : ""}`,
     });
 
     setCart((current) => [
@@ -720,7 +728,7 @@ export default function HomePage() {
             .join(", ");
           return `• Caixa de Natal — ${item.caixaNatal.unidades} unidades de ${item.caixaNatal.volumeMl} ml (${item.caixaNatal.camadas} camadas de ${item.caixaNatal.unidadesPorCamada}, ${brl(item.caixaNatal.precoUnidade)} cada): ${sabores} — ${brl(item.price)}`;
         }
-        return `• ${item.nomeExibicao} — tamanho ${item.size}${item.coberturaAdicional ? ` (cobertura ${brl(item.coberturaAdicional)})` : ""} — ${brl(item.price)}`;
+        return `• ${item.nomeExibicao} — tamanho ${sizeLabel(item.size)}${item.coberturaAdicional ? ` (cobertura ${brl(item.coberturaAdicional)})` : ""} — ${brl(item.price)}`;
       });
 
       const address = needsAddress
@@ -966,7 +974,7 @@ export default function HomePage() {
                         }))
                       }
                     >
-                      {size}
+                      {SIZE_LABELS[size]}
                       <span className="text-[11px] font-medium">
                         {brl(category[size])}
                       </span>
@@ -1355,7 +1363,7 @@ export default function HomePage() {
                           <span className={`text-[13px] ${muted}`}>
                             {item.caixaNatal
                               ? `${item.caixaNatal.unidades} unidades · ${item.caixaNatal.camadas} camadas de ${item.caixaNatal.unidadesPorCamada} · ${item.caixaNatal.volumeMl} ml · ${brl(item.caixaNatal.precoUnidade)} cada`
-                              : `Tamanho ${item.size}${item.coberturaAdicional ? ` · cobertura ${brl(item.coberturaAdicional)}` : ""} · ${brl(item.price)}`}
+                              : `Tamanho ${sizeLabel(item.size)}${item.coberturaAdicional ? ` · cobertura ${brl(item.coberturaAdicional)}` : ""} · ${brl(item.price)}`}
                           </span>
                           {item.caixaNatal && (
                             <span className={`block text-xs ${muted}`}>

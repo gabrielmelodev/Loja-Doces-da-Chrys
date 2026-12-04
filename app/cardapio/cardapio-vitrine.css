@@ -1,0 +1,585 @@
+/* Doces da Chrys · visual "vitrine de doceria"
+   Importar DEPOIS de cardapio.css. Tudo aqui usa o prefixo .cardapio
+   (mais específico) para vencer as regras e media queries do arquivo original. */
+
+/* ============ Marca ============ */
+.cardapio {
+  --rosa: #c2576a; /* primária */
+  --morango: #e27889; /* secundária */
+  --morango-escuro: #c2576a;
+  --rosa-fundo: #a9495c; /* para fundos com texto branco (contraste) */
+  --cacau: #4a2028; /* vinho profundo, texto e contornos */
+  --pistache: #f0c3ca; /* tom suave de apoio */
+  --neve: #fffafb;
+  --rosa-claro: #fbe0e3;
+
+  --font-titulo: var(--font-display), Georgia, serif;
+  --font-texto: var(--font-body), system-ui, sans-serif;
+
+  /* religa as variáveis antigas à nova paleta: recolore o que já existe */
+  --menu-ink: var(--cacau);
+  --menu-muted: #7a4c52;
+  --menu-cream: var(--neve);
+  --menu-paper: #fff;
+  --menu-green: var(--rosa-fundo);
+  --menu-green-dark: var(--cacau);
+  --menu-rose: var(--rosa-fundo);
+  --menu-gold: #8d6427;
+
+  font-family: var(--font-texto);
+  color: var(--cacau);
+  background-color: var(--neve);
+  background-image:
+    radial-gradient(circle, rgba(194, 87, 106, 0.16) 2.5px, transparent 3px),
+    radial-gradient(circle, rgba(226, 120, 137, 0.22) 3px, transparent 3.5px),
+    radial-gradient(circle, rgba(194, 87, 106, 0.12) 2px, transparent 2.5px);
+  background-size:
+    97px 97px,
+    131px 131px,
+    71px 71px;
+  background-position:
+    0 0,
+    40px 60px,
+    20px 30px;
+}
+
+.cardapio h1,
+.cardapio h2,
+.cardapio h3,
+.cardapio .cardapio-section-heading h2,
+.cardapio .cardapio-potinho-card h3,
+.cardapio .cardapio-dessert-heading h3,
+.cardapio .cardapio-card-index,
+.cardapio .cardapio-footer-brand {
+  font-family: var(--font-titulo);
+  font-weight: 400;
+  letter-spacing: 0.005em;
+}
+
+.cardapio a:focus-visible,
+.cardapio button:focus-visible {
+  outline: 3px solid var(--cacau);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--morango);
+}
+
+/* ============ Toldo ============ */
+.cardapio .cardapio-awning {
+  position: relative;
+  z-index: 2;
+  height: 64px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--morango) 0 40px,
+    var(--neve) 40px 80px
+  );
+  -webkit-mask-image:
+    linear-gradient(#000, #000),
+    radial-gradient(circle at 20px 0, #000 19.5px, transparent 20px);
+  mask-image:
+    linear-gradient(#000, #000),
+    radial-gradient(circle at 20px 0, #000 19.5px, transparent 20px);
+  -webkit-mask-size:
+    100% calc(100% - 20px),
+    40px 20px;
+  mask-size:
+    100% calc(100% - 20px),
+    40px 20px;
+  -webkit-mask-position: top, bottom;
+  mask-position: top, bottom;
+  -webkit-mask-repeat: no-repeat, repeat-x;
+  mask-repeat: no-repeat, repeat-x;
+  filter: drop-shadow(0 6px 0 rgba(58, 29, 42, 0.1));
+}
+
+/* ============ Cabeçalho ============ */
+.cardapio .cardapio-app-header {
+  position: relative;
+  display: block;
+  width: min(100% - 32px, 1040px);
+  min-height: 0;
+  margin: 0 auto;
+  padding: 2rem 0 2.5rem;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+}
+.cardapio .cardapio-app-header::after {
+  content: none;
+}
+
+.cardapio .cardapio-home-link {
+  position: relative;
+  top: auto;
+  left: auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 0.95rem;
+  border: 2px solid var(--cacau);
+  border-radius: 999px;
+  background: var(--rosa-claro);
+  color: var(--cacau);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.cardapio .cardapio-home-link:hover {
+  background: var(--morango);
+}
+
+/* plaquinha pendurada no toldo; balança uma única vez ao carregar */
+.cardapio .cardapio-sign {
+  position: absolute;
+  z-index: 3;
+  top: -10px;
+  right: 0.5rem;
+  transform-origin: 50% -14px;
+  animation: balanco 2.4s ease-out 0.3s 1 both;
+}
+.cardapio .cardapio-sign::before,
+.cardapio .cardapio-sign::after {
+  content: "";
+  position: absolute;
+  top: -26px;
+  width: 2px;
+  height: 26px;
+  background: var(--cacau);
+}
+.cardapio .cardapio-sign::before {
+  left: 18%;
+}
+.cardapio .cardapio-sign::after {
+  right: 18%;
+}
+.cardapio .cardapio-sign span {
+  display: block;
+  max-width: 9.5rem;
+  padding: 0.7rem 0.9rem;
+  background: var(--morango);
+  color: var(--cacau);
+  border: 2px solid var(--cacau);
+  border-radius: 14px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  box-shadow: 3px 4px 0 var(--cacau);
+}
+@keyframes balanco {
+  0% {
+    transform: rotate(14deg);
+  }
+  25% {
+    transform: rotate(-9deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+  75% {
+    transform: rotate(-2deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+
+.cardapio .cardapio-hero {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  align-items: center;
+  gap: 2rem;
+  margin-top: 1.5rem;
+}
+
+.cardapio .cardapio-app-intro {
+  position: relative;
+  max-width: none;
+  padding: 0;
+  text-align: left;
+}
+
+.cardapio .cardapio-app-kicker {
+  display: inline-block;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  background: var(--pistache);
+  color: var(--cacau);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  transform: rotate(-2deg);
+}
+
+.cardapio .cardapio-app-intro h1 {
+  margin: 0.9rem 0 0.7rem;
+  color: var(--morango-escuro);
+  font-size: clamp(2.6rem, 7.5vw, 4.8rem);
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.cardapio .cardapio-app-intro p {
+  max-width: 28rem;
+  margin: 0 0 1.5rem;
+  color: var(--cacau);
+  font-size: 1.15rem;
+  line-height: 1.55;
+}
+
+.cardapio .cardapio-hero-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.85rem 1.5rem;
+  border: 2px solid var(--cacau);
+  border-radius: 999px;
+  background: var(--rosa-fundo);
+  color: #fff;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 4px 5px 0 var(--cacau);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.cardapio .cardapio-hero-link:hover {
+  transform: translate(2px, 3px);
+  box-shadow: 2px 2px 0 var(--cacau);
+}
+
+/* logo num prato redondo, como um doce na vitrine */
+.cardapio .cardapio-plate {
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: min(100%, 340px);
+  aspect-ratio: 1;
+  border: 3px solid var(--cacau);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    var(--neve) 0 62%,
+    var(--rosa-claro) 62% 100%
+  );
+  box-shadow:
+    8px 10px 0 var(--pistache),
+    8px 10px 0 3px var(--cacau);
+}
+.cardapio .cardapio-banner {
+  display: block;
+  width: 78%;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  object-fit: contain;
+}
+
+/* ============ Corpo ============ */
+.cardapio .cardapio-main {
+  width: min(100% - 32px, 1040px);
+  max-width: none;
+  margin: 0 auto;
+  padding: 0 0 3rem;
+}
+
+/* comanda de compras: é uma sequência de verdade, então tem números */
+.cardapio .cardapio-ticket {
+  margin: 0 0 2.5rem;
+  padding: 1.4rem 1.5rem 1.2rem;
+  background: #fff;
+  border: 2px dashed var(--cacau);
+  border-radius: 18px;
+}
+.cardapio .cardapio-order-note {
+  max-width: 62ch;
+  margin: 0 0 1.1rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--cacau);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.cardapio .cardapio-order-note strong {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--morango-escuro);
+  font-family: var(--font-titulo);
+  font-size: 1.4rem;
+  font-weight: 400;
+}
+.cardapio .cardapio-store-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin: 0;
+  padding: 1rem 0 0;
+  list-style: none;
+  border-top: 2px dashed rgba(58, 29, 42, 0.35);
+}
+.cardapio .cardapio-store-steps li {
+  display: flex;
+  min-height: 0;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--cacau);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.cardapio .cardapio-store-steps li > span {
+  flex: none;
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 2px solid var(--cacau);
+  border-radius: 50%;
+  background: var(--morango);
+  color: var(--cacau);
+  font-family: var(--font-titulo);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+/* ============ Seções e cards ============ */
+.cardapio .cardapio-kicker {
+  display: inline-flex;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: var(--pistache);
+  color: var(--cacau);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.cardapio .cardapio-section-heading h2 {
+  color: var(--morango-escuro);
+  font-size: clamp(2.2rem, 6vw, 3.6rem);
+  letter-spacing: 0.005em;
+  line-height: 1.05;
+}
+.cardapio .cardapio-section-heading > p {
+  color: var(--menu-muted);
+}
+
+/* o "acabamento" listrado no alto de cada seção/card vira listra de toldo */
+.cardapio .cardapio-potinho-card::before,
+.cardapio .cardapio-dessert-group::before {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--morango) 0 20px,
+    var(--neve) 20px 40px
+  );
+}
+
+.cardapio .cardapio-dessert-group {
+  border: 2px solid var(--cacau);
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: 6px 8px 0 var(--pistache);
+}
+.cardapio .cardapio-dessert-heading h3 {
+  color: var(--morango-escuro);
+}
+
+.cardapio .cardapio-dessert-card {
+  border: 2px solid var(--cacau);
+  border-radius: 20px;
+  background: var(--neve);
+  box-shadow: 3px 4px 0 var(--rosa-claro);
+}
+.cardapio .cardapio-dessert-card h4 {
+  color: var(--cacau);
+  font-weight: 800;
+}
+.cardapio .cardapio-dessert-image,
+.cardapio .cardapio-dessert-placeholder {
+  border: 2px solid var(--cacau);
+  border-radius: 50% 50% 16px 16px;
+}
+.cardapio .cardapio-dessert-placeholder {
+  background: var(--rosa-claro);
+}
+
+.cardapio .cardapio-potinho-card {
+  border: 2px solid var(--cacau);
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 6px 8px 0 var(--rosa-claro);
+}
+.cardapio .cardapio-potinho-card h3 {
+  color: var(--cacau);
+}
+.cardapio .cardapio-card-index {
+  color: var(--menu-gold);
+}
+.cardapio .cardapio-potinho-featured {
+  background: var(--rosa-fundo);
+  color: #fff;
+  box-shadow: 6px 8px 0 var(--morango);
+}
+.cardapio .cardapio-potinho-featured h3,
+.cardapio .cardapio-potinho-featured p {
+  color: #fff;
+}
+.cardapio .cardapio-potinho-featured .cardapio-card-index {
+  color: var(--morango);
+}
+
+/* botões de adicionar */
+.cardapio .cardapio-add-button,
+.cardapio .cardapio-dessert-add {
+  border: 2px solid var(--cacau);
+  background: var(--morango);
+  color: var(--cacau);
+  font-weight: 800;
+  box-shadow: 2px 3px 0 var(--cacau);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease;
+}
+.cardapio .cardapio-add-button:hover,
+.cardapio .cardapio-dessert-add:hover {
+  background: var(--rosa-fundo);
+  color: #fff;
+  transform: translate(1px, 2px);
+  box-shadow: 1px 1px 0 var(--cacau);
+}
+.cardapio .cardapio-potinho-featured .cardapio-add-button {
+  border-color: var(--cacau);
+  color: var(--cacau);
+}
+
+/* ============ Cestinha e navegação ============ */
+.cardapio .cardapio-cart-bar {
+  border: 2px solid var(--cacau);
+  border-radius: 22px;
+  background: var(--rosa-fundo);
+  color: #fff;
+  box-shadow: 4px 5px 0 var(--cacau);
+}
+.cardapio .cardapio-cart-bar > span strong {
+  background: var(--morango);
+  color: var(--cacau);
+}
+.cardapio .cardapio-cart-bar button {
+  border: 2px solid var(--cacau);
+  background: var(--morango);
+  color: var(--cacau);
+  font-weight: 800;
+}
+
+.cardapio .cardapio-bottom-nav {
+  border: 2px solid var(--cacau);
+  border-radius: 22px;
+  background: var(--cacau);
+  box-shadow: 0 8px 0 rgba(58, 29, 42, 0.18);
+}
+.cardapio .cardapio-bottom-nav a {
+  color: var(--rosa-claro);
+}
+.cardapio .cardapio-bottom-nav a[aria-current="location"] {
+  background: var(--morango);
+  color: var(--cacau);
+}
+
+/* ============ Rodapé ============ */
+.cardapio .cardapio-footer {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem 2rem;
+  width: auto;
+  min-height: 0;
+  margin: 2.5rem 0 0;
+  padding: 3rem 1.25rem 2.5rem;
+  background: var(--cacau);
+  color: var(--rosa-claro);
+  font-size: 0.95rem;
+  text-align: center;
+}
+.cardapio .cardapio-footer::before {
+  content: "";
+  position: absolute;
+  inset: -20px 0 auto;
+  height: 20px;
+  background: radial-gradient(
+      circle at 20px 20px,
+      var(--cacau) 19.5px,
+      transparent 20px
+    )
+    0 0 / 40px 20px repeat-x;
+}
+.cardapio .cardapio-footer a {
+  color: inherit;
+}
+.cardapio .cardapio-footer-brand {
+  color: var(--morango);
+  font-size: 1.6rem;
+  text-decoration: none;
+}
+
+/* ============ Mobile ============ */
+@media (max-width: 720px) {
+  .cardapio .cardapio-hero {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+  .cardapio .cardapio-app-intro {
+    text-align: center;
+  }
+  .cardapio .cardapio-app-intro p {
+    margin-inline: auto;
+  }
+  .cardapio .cardapio-plate {
+    order: -1;
+    width: min(66%, 250px);
+  }
+  .cardapio .cardapio-sign {
+    right: 0;
+  }
+  .cardapio .cardapio-sign span {
+    max-width: 7.5rem;
+    font-size: 0.75rem;
+  }
+  .cardapio .cardapio-store-steps {
+    grid-template-columns: 1fr;
+  }
+  .cardapio .cardapio-hero-link {
+    display: inline-flex;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cardapio .cardapio-sign {
+    animation: none;
+  }
+  .cardapio .cardapio-hero-link,
+  .cardapio .cardapio-add-button,
+  .cardapio .cardapio-dessert-add {
+    transition: none;
+  }
+}
