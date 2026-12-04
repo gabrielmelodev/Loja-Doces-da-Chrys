@@ -373,7 +373,7 @@ export default function ConstrutorCaixinha() {
                 ) : (
                   <button className="dc-cta" type="button" onClick={colocarNaSacola}>
                     <ShoppingBag size={19} aria-hidden="true" />
-                    Colocar na sacola
+                    Adicionar ao pedido
                   </button>
                 )}
               </div>

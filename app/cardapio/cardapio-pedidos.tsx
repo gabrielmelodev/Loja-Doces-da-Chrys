@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Minus, Plus, Search, ShoppingBag, X } from "lucide-react";
+import { ArrowRight, Download, Gift, Minus, Plus, Search, ShoppingBag, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { WHATSAPP } from "@/lib/contato";
+import { salvarImagem } from "@/lib/cupom-arte";
 import {
   APRESENTACOES_CAIXINHA,
   CAPACIDADE_CAIXINHA,
@@ -209,6 +210,13 @@ export default function CardapioPedidos({
   const [tamanhos, setTamanhos] = useState<Record<string, Tamanho>>({});
   const [busca, setBusca] = useState("");
   const [catalogo, setCatalogo] = useState<Catalogo | null>(null);
+  const [avisosAbertos, setAvisosAbertos] = useState(true);
+  const [resumoAberto, setResumoAberto] = useState(false);
+  const [cupomAberto, setCupomAberto] = useState(false);
+  const [cupomGerado, setCupomGerado] = useState("");
+  const [cupomValidade, setCupomValidade] = useState("");
+  const [salvandoCupom, setSalvandoCupom] = useState(false);
+  const [erroCupom, setErroCupom] = useState("");
   const quantidadeTotal = useMemo(
     () =>
       carrinho.reduce(
@@ -408,6 +416,49 @@ export default function CardapioPedidos({
     setCliente((atual) => ({ ...atual, [campo]: valor }));
   }
 
+  function fecharAvisos() {
+    setAvisosAbertos(false);
+    try {
+      window.sessionStorage.setItem("doces-chrys-aviso-cardapio", "visto");
+    } catch {}
+  }
+
+  function gerarCupom() {
+    const letras = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const aleatorios = Array.from(
+      crypto.getRandomValues(new Uint8Array(6)),
+      (valor) => letras[valor % letras.length],
+    ).join("");
+    const codigo = `CHRYS${aleatorios}`;
+    const validade = new Date();
+    validade.setDate(validade.getDate() + 30);
+    const validadeBr = validade.toLocaleDateString("pt-BR");
+    setCupomGerado(codigo);
+    setCupomValidade(validadeBr);
+  }
+
+  async function salvarCupomNaGaleria() {
+    if (!cupomGerado || salvandoCupom) return;
+    setSalvandoCupom(true);
+    setErroCupom("");
+    try {
+      await salvarImagem({
+        codigo: cupomGerado,
+        descricao: "Presente de agradecimento",
+        validadeBr: cupomValidade,
+        nome: cliente.nome.trim().split(/\s+/)[0],
+      });
+    } catch (erroSalvar) {
+      setErroCupom(
+        erroSalvar instanceof Error
+          ? erroSalvar.message
+          : "Não foi possível salvar o cupom.",
+      );
+    } finally {
+      setSalvandoCupom(false);
+    }
+  }
+
   async function enviarPedido() {
     if (enviando) return;
 
@@ -482,6 +533,7 @@ export default function CardapioPedidos({
         ? `\n*Endereço:* ${endereco}${cliente.complemento ? `, ${cliente.complemento}` : ""}${cliente.referencia ? `\n*Ponto de referência:* ${cliente.referencia}` : ""}${mapa ? `\n*Localização:* ${mapa}` : ""}`
         : "\n*Retirada:* combinar local com a loja";
       const dataAgendada = new Date(`${cliente.data}T00:00:00`).toLocaleDateString("pt-BR");
+      gerarCupom();
       const mensagem = `Olá! Gostaria de fazer uma encomenda da Doces da Chrys.\n\n*PEDIDO Nº ${resultado.codigo}*\n\n*ITENS*\n${itens}\n\n*TOTAL DA SACOLA: ${formatarPreco(totalCesta)}*\n\n*DADOS DO CLIENTE*\n*Nome:* ${cliente.nome.trim()}\n*Telefone:* ${cliente.telefone}${dadosEndereco}\n*Data desejada:* ${dataAgendada}\n*Horário desejado:* ${cliente.horario}\n*Forma de pagamento preferida:* ${cliente.pagamento}${cliente.observacoes.trim() ? `\n*Observações:* ${cliente.observacoes.trim()}` : ""}\n\nPor favor, confirme a disponibilidade, os valores e os detalhes da encomenda. Obrigado(a)!`;
       const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensagem)}`;
       if (popup) popup.location.href = url;
@@ -489,8 +541,10 @@ export default function CardapioPedidos({
 
       setCodigoPedido(resultado.codigo);
       setAvisoWhatsApp(true);
+      setCupomAberto(true);
       setCarrinho([]);
       setCheckoutAberto(false);
+      setResumoAberto(false);
       setCliente(CLIENTE_INICIAL);
     } catch (erroEnvio) {
       popup?.close();
@@ -513,6 +567,37 @@ export default function CardapioPedidos({
 
   return (
     <>
+      {avisosAbertos && (
+        <div className="dc-backdrop dc-welcome-backdrop" role="presentation">
+          <section className="dc-sheet dc-welcome" role="dialog" aria-modal="true" aria-labelledby="cardapio-aviso-title">
+            <button
+              className="dc-sheet-close"
+              type="button"
+              onClick={fecharAvisos}
+              aria-label="Fechar aviso"
+            >
+              <X size={20} aria-hidden="true" />
+            </button>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              className="dc-welcome-logo"
+              src="/images/logo_chrys.png"
+              alt="Doces da Chrys"
+            />
+            <h2 id="cardapio-aviso-title">Bem-vindo à Doces da Chrys</h2>
+            <p>Escolha seus doces e monte o pedido com calma.</p>
+            <ul>
+              <li><strong>Pedido personalizado</strong><span>Confira sabores e tamanhos antes de adicionar.</span></li>
+              <li><strong>Confirmação pelo WhatsApp</strong><span>Os valores e a disponibilidade são confirmados pela loja.</span></li>
+              <li><strong>Antecedência</strong><span>Encomendas especiais podem precisar de mais tempo.</span></li>
+            </ul>
+            <button className="dc-cta" type="button" onClick={fecharAvisos}>
+              Ver cardápio
+            </button>
+          </section>
+        </div>
+      )}
+
       <div className="dc-search" role="search">
         <label htmlFor="cardapio-busca">Encontre um doce na vitrine</label>
         <div className="dc-search-control">
@@ -592,8 +677,8 @@ export default function CardapioPedidos({
                           `${quantidade} na sacola`
                         ) : (
                           <>
-                            <ShoppingBag size={17} aria-hidden="true" />
-                            Colocar na sacola
+                            <Plus size={16} aria-hidden="true" />
+                            Adicionar
                           </>
                         )}
                       </button>
@@ -958,11 +1043,100 @@ export default function CardapioPedidos({
                 O WhatsApp abrirá com a mensagem pronta. Toque em Enviar para a loja receber o pedido; a
                 confirmação vem depois do retorno da loja.
               </p>
-              <button className="dc-cta" type="button" disabled={enviando} onClick={enviarPedido}>
-                {enviando ? "Preparando pedido..." : "Enviar encomenda pelo WhatsApp"}
+              <button className="dc-cta" type="button" disabled={enviando} onClick={() => setResumoAberto(true)}>
+                {enviando ? "Preparando pedido..." : "Revisar pedido"}
                 <ArrowRight size={18} aria-hidden="true" />
               </button>
             </footer>
+          </section>
+        </div>
+      )}
+
+      {resumoAberto && (
+        <div
+          className="dc-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setResumoAberto(false);
+          }}
+        >
+          <section className="dc-sheet dc-review-modal" role="dialog" aria-modal="true" aria-labelledby="pedido-resumo-title">
+            <header className="dc-sheet-head">
+              <div>
+                <h2 id="pedido-resumo-title">Confira seu pedido</h2>
+                <p>Antes de enviar, veja se está tudo certo.</p>
+              </div>
+              <button type="button" onClick={() => setResumoAberto(false)} aria-label="Voltar ao pedido">
+                <X size={20} aria-hidden="true" />
+              </button>
+            </header>
+            <div className="dc-sheet-body">
+              <ul className="dc-summary-list">
+                {carrinho.map((item) => (
+                  <li key={item.id}>
+                    <span>
+                      <strong>{item.quantidade} × {item.nome}</strong>
+                      <small>{item.categoria}{item.tamanho ? ` · ${item.tamanho}` : ""}</small>
+                    </span>
+                    <strong>{formatarPreco(calcularPrecoItem(item, catalogo) * item.quantidade)}</strong>
+                  </li>
+                ))}
+              </ul>
+              <dl className="dc-summary-details">
+                <div><dt>Nome</dt><dd>{cliente.nome}</dd></div>
+                <div><dt>WhatsApp</dt><dd>{cliente.telefone}</dd></div>
+                <div><dt>Recebimento</dt><dd>{cliente.recebimento}</dd></div>
+                {precisaEndereco && (
+                  <div>
+                    <dt>Entrega</dt>
+                    <dd>{cliente.rua}, {cliente.numero} · {cliente.bairro}</dd>
+                  </div>
+                )}
+                <div><dt>Data e horário</dt><dd>{cliente.data && new Date(`${cliente.data}T00:00:00`).toLocaleDateString("pt-BR")} às {cliente.horario}</dd></div>
+                <div><dt>Pagamento</dt><dd>{cliente.pagamento}</dd></div>
+              </dl>
+              {erro && <p className="dc-alert" role="alert">{erro}</p>}
+            </div>
+            <footer className="dc-sheet-foot">
+              <div className="dc-summary-total">
+                <strong>Total</strong>
+                <strong>{formatarPreco(totalCesta)}</strong>
+              </div>
+              <button className="dc-cta" type="button" disabled={enviando} onClick={enviarPedido}>
+                {enviando ? "Preparando pedido..." : "Confirmar e enviar no WhatsApp"}
+                <ArrowRight size={18} aria-hidden="true" />
+              </button>
+            </footer>
+          </section>
+        </div>
+      )}
+
+      {cupomAberto && cupomGerado && (
+        <div className="dc-backdrop">
+          <section className="dc-sheet dc-coupon-modal" role="dialog" aria-modal="true" aria-labelledby="cupom-title">
+            <button
+              className="dc-sheet-close"
+              type="button"
+              onClick={() => setCupomAberto(false)}
+              aria-label="Fechar cupom"
+            >
+              <X size={20} aria-hidden="true" />
+            </button>
+            <div className="dc-coupon-icon"><Gift size={30} aria-hidden="true" /></div>
+            <h2 id="cupom-title">Pedido enviado</h2>
+            <p>Obrigado pela preferência. Este cupom é um presente da Doces da Chrys.</p>
+            <div className="dc-coupon-ticket">
+              <span>Presente de agradecimento</span>
+              <strong>{cupomGerado}</strong>
+              <small>Válido até {cupomValidade}</small>
+            </div>
+            {erroCupom && <p className="dc-alert" role="alert">{erroCupom}</p>}
+            <button className="dc-cta" type="button" disabled={salvandoCupom} onClick={salvarCupomNaGaleria}>
+              <Download size={18} aria-hidden="true" />
+              {salvandoCupom ? "Preparando imagem..." : "Salvar na galeria"}
+            </button>
+            <button className="dc-ghost" type="button" onClick={() => setCupomAberto(false)}>
+              Continuar vendo o cardápio
+            </button>
           </section>
         </div>
       )}
@@ -1127,7 +1301,7 @@ function DessertProduct({
           onClick={() => onAdd(categoria, item.nome, tamanho)}
         >
           <ShoppingBag size={17} aria-hidden="true" />
-          {quantidade ? `Colocar mais · ${quantidade}` : "Colocar na sacola"}
+          {quantidade ? `Adicionar mais · ${quantidade}` : "Adicionar"}
         </button>
       </article>
 
@@ -1179,8 +1353,8 @@ function DessertProduct({
                   setVisualizacaoAberta(false);
                 }}
               >
-                <ShoppingBag size={18} aria-hidden="true" />
-                Colocar na sacola · {tamanho}
+                <Plus size={16} aria-hidden="true" />
+                Adicionar · {tamanho}
               </button>
             </footer>
           </section>

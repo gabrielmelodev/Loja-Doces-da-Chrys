@@ -98,7 +98,7 @@ export default function InstallApp() {
         <motion.div
           role="dialog"
           aria-label="Instalar aplicativo"
-          className="fixed inset-x-0 top-[calc(env(safe-area-inset-top)+42px)] z-[70] mx-auto w-[min(calc(100%-20px),440px)] rounded-[28px] bg-white/85 p-3.5 text-left text-[#1d1d1f] shadow-[0_18px_50px_rgba(0,0,0,.38)] ring-1 ring-black/5 backdrop-blur-2xl backdrop-saturate-200"
+          className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+18px)] z-[70] mx-auto w-[min(calc(100%-20px),440px)] rounded-[28px] bg-white/95 p-3.5 text-left text-[#1d1d1f] shadow-[0_18px_50px_rgba(0,0,0,.38)] ring-1 ring-black/5 backdrop-blur-2xl backdrop-saturate-200"
           initial={{ opacity: 0, y: -48, scale: 0.95 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -36, scale: 0.96 }}

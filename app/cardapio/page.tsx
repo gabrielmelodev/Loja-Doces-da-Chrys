@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import CardapioPedidos from "./cardapio-pedidos";
+import InstallApp from "../components/install-app";
 import { SABORES_CAIXINHA } from "./caixinha-config";
 import { classesFontes } from "./fontes";
 import "./cardapio.css";
@@ -242,12 +243,12 @@ export default function CardapioPage() {
         <section className="dc-how" aria-label="Como fazer suas compras">
           <p role="note">
             <strong>Como fazer seu pedido</strong>
-            Escolha os doces, coloque na sacola e envie o pedido pelo WhatsApp. Nós confirmamos os valores
+            Escolha os doces, adicione ao pedido e envie pelo WhatsApp. Nós confirmamos os valores
             e a disponibilidade.
           </p>
           <ol aria-label="Etapas da sua visita à loja">
             <li><span aria-hidden="true">1</span>Escolha uma seção</li>
-            <li><span aria-hidden="true">2</span>Coloque na sacola</li>
+            <li><span aria-hidden="true">2</span>Monte o pedido</li>
             <li><span aria-hidden="true">3</span>Envie pelo WhatsApp</li>
           </ol>
         </section>
@@ -264,9 +265,30 @@ export default function CardapioPage() {
 
       <footer className="dc-foot">
         <a className="dc-foot-brand" href="/">Doces da Chrys</a>
-        <span>Feito com carinho em Formosa – GO</span>
+        <address>
+          Av. Valeriano de Castro, nº 200
+          <br />
+          Setor Central · Formosa – GO · CEP 73801-100
+        </address>
+        <a href="https://www.instagram.com/docesdachrys/" target="_blank" rel="noopener noreferrer">
+          Instagram
+        </a>
         <a href="#cardapio-title">Voltar ao topo ↑</a>
       </footer>
+      <a
+        className="dc-instagram-float"
+        href="https://www.instagram.com/docesdachrys/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Falar com a Doces da Chrys no Instagram"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <rect x="3" y="3" width="18" height="18" rx="5" />
+          <circle cx="12" cy="12" r="4" />
+          <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+        </svg>
+      </a>
+      <InstallApp />
     </div>
   );
 }

@@ -370,6 +370,52 @@
 .dc-product .dc-sheet-body > p { margin: 8px 0 16px; }
 .dc-product .dc-info { margin-top: 14px; }
 
+.dc-welcome-backdrop { align-items: center; }
+.dc-welcome {
+  width: min(calc(100% - 24px), 520px);
+  max-height: calc(100dvh - 24px);
+  align-items: center;
+  padding: 28px 22px 22px;
+  border-radius: 28px;
+  text-align: center;
+  overflow-y: auto;
+}
+.dc-welcome-logo { display: block; width: 132px; height: 132px; margin: 0 auto 10px; object-fit: contain; }
+.dc-welcome h2 { color: var(--rosa); font-size: clamp(1.8rem, 7vw, 2.5rem); }
+.dc-welcome > p { margin: 8px 0 18px; color: var(--mudo); }
+.dc-welcome ul { width: 100%; display: grid; gap: 8px; margin-bottom: 18px; text-align: left; }
+.dc-welcome li { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--linha); border-radius: 16px; background: #fff; }
+.dc-welcome li span { color: var(--mudo); font-size: 0.92rem; }
+
+.dc-summary-list { display: grid; gap: 8px; }
+.dc-summary-list li { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--linha); }
+.dc-summary-list li > span { display: grid; }
+.dc-summary-list small { color: var(--mudo); }
+.dc-summary-details { display: grid; gap: 6px; margin: 18px 0 0; }
+.dc-summary-details div { display: grid; grid-template-columns: 120px 1fr; gap: 12px; padding: 8px 0; }
+.dc-summary-details dt { color: var(--mudo); }
+.dc-summary-details dd { margin: 0; text-align: right; font-weight: 700; }
+.dc-summary-total { display: flex; justify-content: space-between; align-items: center; font-size: 1.15rem; }
+
+.dc-coupon-modal {
+  width: min(calc(100% - 24px), 520px);
+  max-height: calc(100dvh - 24px);
+  align-items: center;
+  gap: 12px;
+  padding: 28px 22px 22px;
+  border-radius: 28px;
+  text-align: center;
+  overflow-y: auto;
+}
+.dc-coupon-icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--blush); color: var(--rosa-fundo); }
+.dc-coupon-modal h2 { color: var(--rosa); font-size: 2rem; }
+.dc-coupon-modal > p { color: var(--mudo); }
+.dc-coupon-ticket { width: 100%; display: grid; gap: 8px; padding: 18px; border: 2px dashed var(--rosa); border-radius: 18px; background: var(--blush-2); }
+.dc-coupon-ticket span { font-size: 0.9rem; font-weight: 800; color: var(--rosa-fundo); }
+.dc-coupon-ticket strong { font-family: ui-monospace, monospace; font-size: clamp(1.35rem, 7vw, 2rem); letter-spacing: 0.08em; color: var(--vinho); }
+.dc-coupon-ticket small { color: var(--mudo); }
+.dc-coupon-modal > .dc-cta, .dc-coupon-modal > .dc-ghost { width: 100%; }
+
 .dc-block { padding: 18px 0; border-top: 1px solid var(--linha); }
 .dc-block:first-child { padding-top: 0; border-top: 0; }
 .dc-block h3 { margin-bottom: 12px; font-size: 1.25rem; }
@@ -416,6 +462,16 @@
 }
 .dc-foot a { text-underline-offset: 3px; }
 .dc-foot-brand { color: var(--rosa-2); font-family: var(--fonte-titulo), Georgia, serif; font-size: 1.6rem; text-decoration: none; }
+.dc-foot address { width: 100%; font-style: normal; }
+.dc-instagram-float {
+  position: fixed; right: 18px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 55;
+  display: grid; place-items: center; width: 56px; height: 56px;
+  border: 2px solid #fff; border-radius: 50%;
+  background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045);
+  color: #fff; box-shadow: 0 12px 28px rgba(74, 32, 40, 0.32);
+  text-decoration: none;
+}
+.dc-instagram-float svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 
 /* ---------- Montagem da caixinha ---------- */
 .dc-steps { display: flex; gap: 8px; margin-bottom: 24px; }

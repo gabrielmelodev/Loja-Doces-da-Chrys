@@ -391,7 +391,7 @@ export default function ConstrutorCaixinha() {
                     whileTap={movimentoReduzido ? undefined : { scale: 0.97 }}
                   >
                     <ShoppingBag size={19} aria-hidden="true" />
-                    Colocar na sacola
+                    Adicionar ao pedido
                     <ArrowRight size={18} aria-hidden="true" />
                   </motion.button>
                 )}
