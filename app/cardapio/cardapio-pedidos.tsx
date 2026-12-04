@@ -210,6 +210,8 @@ export default function CardapioPedidos({
   const [tamanhos, setTamanhos] = useState<Record<string, Tamanho>>({});
   const [busca, setBusca] = useState("");
   const [catalogo, setCatalogo] = useState<Catalogo | null>(null);
+  const quantidadeAnterior = useRef(0);
+  const [animarSacola, setAnimarSacola] = useState(false);
   const [avisosAbertos, setAvisosAbertos] = useState(true);
   const [resumoAberto, setResumoAberto] = useState(false);
   const [cupomAberto, setCupomAberto] = useState(false);
@@ -380,6 +382,15 @@ export default function CardapioPedidos({
       window.removeEventListener("keydown", fecharComEsc);
     };
   }, [checkoutAberto]);
+
+  useEffect(() => {
+    if (quantidadeTotal > quantidadeAnterior.current) {
+      setAnimarSacola(false);
+      window.requestAnimationFrame(() => setAnimarSacola(true));
+      window.setTimeout(() => setAnimarSacola(false), 650);
+    }
+    quantidadeAnterior.current = quantidadeTotal;
+  }, [quantidadeTotal]);
 
   function adicionarItem(categoria: string, nome: string, tamanho?: Tamanho) {
     const id = `${categoria}|${tamanho ?? "sem-tamanho"}|${nome}`;
@@ -668,6 +679,7 @@ export default function CardapioPedidos({
                     <li className="dc-flavor" key={sabor}>
                       <span className="dc-flavor-name">{sabor}</span>
                       <button
+                        key={`${id}-${quantidade}`}
                         className={`dc-add${quantidade ? " is-added" : ""}`}
                         type="button"
                         aria-label={`Colocar ${sabor}${grupo.tamanho ? `, ${grupo.tamanho}` : ""}, da linha ${grupo.titulo}, na sacola. Quantidade na sacola: ${quantidade}.`}
@@ -793,9 +805,15 @@ export default function CardapioPedidos({
       )}
 
       {quantidadeTotal > 0 && !checkoutAberto && (
-        <div className="dc-pill" role="status" aria-live="polite" aria-atomic="true">
-          <span>
+        <div className={`dc-pill${animarSacola ? " is-bouncing" : ""}`} role="status" aria-live="polite" aria-atomic="true">
+          <span className="dc-pill-count">
             <b>{quantidadeTotal}</b>{" "}
+            <span className="dc-bag-icon" aria-hidden="true">
+              <ShoppingBag size={21} />
+              <i />
+              <i />
+              <i />
+            </span>
             {quantidadeTotal === 1 ? "doce na sacola" : "doces na sacola"}
             <small> · {formatarPreco(totalCesta)}</small>
           </span>
@@ -1295,6 +1313,7 @@ function DessertProduct({
           </span>
         </button>
         <button
+          key={`${id}-${quantidade}`}
           className={`dc-add dc-add-wide${quantidade ? " is-added" : ""}`}
           type="button"
           aria-label={`Colocar ${item.nome}, ${tamanho}, na sacola. Quantidade na sacola: ${quantidade}.`}
