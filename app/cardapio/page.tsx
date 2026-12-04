@@ -218,8 +218,8 @@ export default function CardapioPage() {
 
         <section className="dc-hero" aria-labelledby="cardapio-title">
           <div className="dc-hero-copy">
-            <h1 id="cardapio-title">Entre, fique à vontade!</h1>
-            <p>Passeie pela vitrine, descubra os sabores e escolha com calma.</p>
+            <h1 id="cardapio-title">Escolha seus doces</h1>
+            <p>Veja os sabores e monte seu pedido do seu jeito.</p>
             <a className="dc-cta" href="#potinhos">
               Ver a vitrine
             </a>
@@ -241,14 +241,14 @@ export default function CardapioPage() {
       <main id="menu" className="dc-main" aria-labelledby="cardapio-title">
         <section className="dc-how" aria-label="Como fazer suas compras">
           <p role="note">
-            <strong>Como fazer suas compras</strong>
-            Passe pelas seções, coloque seus doces na cestinha e vá ao caixa para enviar o pedido pelo
-            WhatsApp. A loja confirma valores e disponibilidade.
+            <strong>Como fazer seu pedido</strong>
+            Escolha os doces, coloque na sacola e envie o pedido pelo WhatsApp. Nós confirmamos os valores
+            e a disponibilidade.
           </p>
           <ol aria-label="Etapas da sua visita à loja">
             <li><span aria-hidden="true">1</span>Escolha uma seção</li>
-            <li><span aria-hidden="true">2</span>Adicione à cestinha</li>
-            <li><span aria-hidden="true">3</span>Finalize no caixa</li>
+            <li><span aria-hidden="true">2</span>Coloque na sacola</li>
+            <li><span aria-hidden="true">3</span>Envie pelo WhatsApp</li>
           </ol>
         </section>
 

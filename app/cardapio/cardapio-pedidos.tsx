@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Minus, Plus, Search, ShoppingBasket, X } from "lucide-react";
+import { ArrowRight, Minus, Plus, Search, ShoppingBag, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { WHATSAPP } from "@/lib/contato";
 import {
@@ -289,7 +289,7 @@ export default function CardapioPedidos({
       const carrinhoSalvo = window.sessionStorage.getItem(CHAVE_CARRINHO);
       const itensSalvos: unknown = carrinhoSalvo ? JSON.parse(carrinhoSalvo) : [];
       if (!Array.isArray(itensSalvos) || !itensSalvos.every(ehItemPedidoValido)) {
-        throw new Error("Os itens salvos na cestinha têm um formato inválido.");
+        throw new Error("Os itens salvos na sacola têm um formato inválido.");
       }
 
       let itensRestaurados = itensSalvos;
@@ -324,9 +324,9 @@ export default function CardapioPedidos({
       setCarrinho(itensRestaurados);
       setCarrinhoCarregado(true);
     } catch (erroRestauracao) {
-      console.error("Não foi possível restaurar a cestinha:", erroRestauracao);
+      console.error("Não foi possível restaurar a sacola:", erroRestauracao);
       setErroArmazenamento(
-        "Não foi possível recuperar a cestinha neste navegador. Recarregue a página antes de continuar.",
+        "Não foi possível recuperar a sacola neste navegador. Recarregue a página antes de continuar.",
       );
     }
   }, []);
@@ -338,7 +338,7 @@ export default function CardapioPedidos({
         if (dados?.categorias) setCatalogo(dados);
       })
       .catch((erroCatalogo) => {
-        console.error("Não foi possível carregar os preços da cestinha:", erroCatalogo);
+        console.error("Não foi possível carregar os preços da sacola:", erroCatalogo);
       });
   }, []);
 
@@ -348,9 +348,9 @@ export default function CardapioPedidos({
       window.sessionStorage.setItem(CHAVE_CARRINHO, JSON.stringify(carrinho));
       setErroArmazenamento("");
     } catch (erroSalvamento) {
-      console.error("Não foi possível salvar a cestinha:", erroSalvamento);
+      console.error("Não foi possível salvar a sacola:", erroSalvamento);
       setErroArmazenamento(
-        "Não foi possível salvar a cestinha neste navegador. Mantenha esta página aberta para não perder os itens.",
+        "Não foi possível salvar a sacola neste navegador. Mantenha esta página aberta para não perder os itens.",
       );
     }
   }, [carrinho, carrinhoCarregado]);
@@ -482,7 +482,7 @@ export default function CardapioPedidos({
         ? `\n*Endereço:* ${endereco}${cliente.complemento ? `, ${cliente.complemento}` : ""}${cliente.referencia ? `\n*Ponto de referência:* ${cliente.referencia}` : ""}${mapa ? `\n*Localização:* ${mapa}` : ""}`
         : "\n*Retirada:* combinar local com a loja";
       const dataAgendada = new Date(`${cliente.data}T00:00:00`).toLocaleDateString("pt-BR");
-      const mensagem = `Olá! Gostaria de fazer uma encomenda da Doces da Chrys.\n\n*PEDIDO Nº ${resultado.codigo}*\n\n*ITENS*\n${itens}\n\n*TOTAL DA CESTA: ${formatarPreco(totalCesta)}*\n\n*DADOS DO CLIENTE*\n*Nome:* ${cliente.nome.trim()}\n*Telefone:* ${cliente.telefone}${dadosEndereco}\n*Data desejada:* ${dataAgendada}\n*Horário desejado:* ${cliente.horario}\n*Forma de pagamento preferida:* ${cliente.pagamento}${cliente.observacoes.trim() ? `\n*Observações:* ${cliente.observacoes.trim()}` : ""}\n\nPor favor, confirme a disponibilidade, os valores e os detalhes da encomenda. Obrigado(a)!`;
+      const mensagem = `Olá! Gostaria de fazer uma encomenda da Doces da Chrys.\n\n*PEDIDO Nº ${resultado.codigo}*\n\n*ITENS*\n${itens}\n\n*TOTAL DA SACOLA: ${formatarPreco(totalCesta)}*\n\n*DADOS DO CLIENTE*\n*Nome:* ${cliente.nome.trim()}\n*Telefone:* ${cliente.telefone}${dadosEndereco}\n*Data desejada:* ${dataAgendada}\n*Horário desejado:* ${cliente.horario}\n*Forma de pagamento preferida:* ${cliente.pagamento}${cliente.observacoes.trim() ? `\n*Observações:* ${cliente.observacoes.trim()}` : ""}\n\nPor favor, confirme a disponibilidade, os valores e os detalhes da encomenda. Obrigado(a)!`;
       const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensagem)}`;
       if (popup) popup.location.href = url;
       else window.location.href = url;
@@ -558,8 +558,8 @@ export default function CardapioPedidos({
 
       <section className="dc-section" id="potinhos" aria-labelledby="potinhos-title">
         <div className="dc-section-head">
-          <h2 id="potinhos-title">Potinhos para escolher a linha</h2>
-          <p>Compare as opções e adicione à cestinha os sabores que deseja levar.</p>
+          <h2 id="potinhos-title">Escolha seus potinhos</h2>
+          <p>Veja os sabores e coloque na sacola o que você quiser levar.</p>
         </div>
 
         <div className="dc-lines">
@@ -585,15 +585,15 @@ export default function CardapioPedidos({
                       <button
                         className={`dc-add${quantidade ? " is-added" : ""}`}
                         type="button"
-                        aria-label={`Colocar ${sabor}${grupo.tamanho ? `, ${grupo.tamanho}` : ""}, da linha ${grupo.titulo}, na cestinha. Quantidade na cestinha: ${quantidade}.`}
+                        aria-label={`Colocar ${sabor}${grupo.tamanho ? `, ${grupo.tamanho}` : ""}, da linha ${grupo.titulo}, na sacola. Quantidade na sacola: ${quantidade}.`}
                         onClick={() => adicionarItem(grupo.titulo, sabor, grupo.tamanho)}
                       >
                         {quantidade ? (
-                          `${quantidade} na cestinha`
+                          `${quantidade} na sacola`
                         ) : (
                           <>
-                            <Plus size={16} aria-hidden="true" />
-                            Adicionar
+                            <ShoppingBag size={17} aria-hidden="true" />
+                            Colocar na sacola
                           </>
                         )}
                       </button>
@@ -609,10 +609,9 @@ export default function CardapioPedidos({
 
       <section className="dc-section dc-promo" id="caixinha" aria-labelledby="caixinha-title">
         <div className="dc-promo-copy">
-          <h2 id="caixinha-title">Crie uma caixinha do seu jeito</h2>
+          <h2 id="caixinha-title">Monte uma caixinha</h2>
           <p>
-            Entre no nosso ateliê de presentes: escolha os 24 sabores, personalize a apresentação e
-            veja cada potinho ocupar seu lugar na caixa.
+            Escolha 24 sabores, defina a apresentação e monte sua caixinha.
           </p>
           <Link className="dc-cta" href="/cardapio/caixinha">
             Começar minha caixinha
@@ -623,11 +622,11 @@ export default function CardapioPedidos({
           <ol aria-label="Etapas da caixinha">
             <li><span aria-hidden="true">1</span>Escolha os sabores</li>
             <li><span aria-hidden="true">2</span>Personalize a ocasião</li>
-            <li><span aria-hidden="true">3</span>Revise e adicione à cestinha</li>
+            <li><span aria-hidden="true">3</span>Coloque na sacola</li>
           </ol>
           <p role="note">
-            <strong>Um presente feito com tempo e carinho</strong>
-            Solicite com pelo menos 5 dias de antecedência. A loja confirma os detalhes.
+            <strong>Caixinhas sob encomenda</strong>
+            Faça o pedido com pelo menos 5 dias de antecedência.
           </p>
         </div>
       </section>
@@ -635,7 +634,7 @@ export default function CardapioPedidos({
       <section className="dc-section" id="travessas" aria-labelledby="travessas-title">
         <div className="dc-section-head">
           <h2 id="travessas-title">Sobremesas por categoria</h2>
-          <p>Veja os ingredientes e as características de cada sabor antes de adicionar ao pedido.</p>
+          <p>Veja o sabor e o tamanho antes de colocar no pedido.</p>
         </div>
 
         <DessertGroup
@@ -712,12 +711,12 @@ export default function CardapioPedidos({
         <div className="dc-pill" role="status" aria-live="polite" aria-atomic="true">
           <span>
             <b>{quantidadeTotal}</b>{" "}
-            {quantidadeTotal === 1 ? "doce na cestinha" : "doces na cestinha"}
+            {quantidadeTotal === 1 ? "doce na sacola" : "doces na sacola"}
             <small> · {formatarPreco(totalCesta)}</small>
           </span>
           <button type="button" onClick={() => setCheckoutAberto(true)}>
-            <ShoppingBasket size={18} aria-hidden="true" />
-            Ir ao caixa
+            <ShoppingBag size={18} aria-hidden="true" />
+            Ver pedido
           </button>
         </div>
       )}
@@ -738,7 +737,7 @@ export default function CardapioPedidos({
             <header className="dc-sheet-head">
               <div>
                 <h2 id="cardapio-checkout-title">Vamos fechar seu pedido</h2>
-                <p>Confira sua cestinha e informe como podemos preparar sua encomenda.</p>
+                <p>Confira o pedido e diga como você quer receber.</p>
               </div>
               <button type="button" onClick={() => setCheckoutAberto(false)} aria-label="Fechar pedido">
                 <X size={20} aria-hidden="true" />
@@ -747,7 +746,7 @@ export default function CardapioPedidos({
 
             <div className="dc-sheet-body">
               <section className="dc-block" aria-labelledby="pedido-itens-title">
-                <h3 id="pedido-itens-title">Sua cestinha</h3>
+                <h3 id="pedido-itens-title">Sua sacola</h3>
                 {carrinho.map((item) => (
                   <div className="dc-cart-line" key={item.id}>
                     <div className="dc-cart-name">
@@ -952,7 +951,7 @@ export default function CardapioPedidos({
             <footer className="dc-sheet-foot">
               {erro && <p className="dc-alert" role="alert">{erro}</p>}
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-                <strong>Total da cesta</strong>
+                <strong>Total do pedido</strong>
                 <strong>{formatarPreco(totalCesta)}</strong>
               </div>
               <p className="dc-hint">
@@ -1124,11 +1123,11 @@ function DessertProduct({
         <button
           className={`dc-add dc-add-wide${quantidade ? " is-added" : ""}`}
           type="button"
-          aria-label={`Colocar ${item.nome}, ${tamanho}, na cestinha. Quantidade na cestinha: ${quantidade}.`}
+          aria-label={`Colocar ${item.nome}, ${tamanho}, na sacola. Quantidade na sacola: ${quantidade}.`}
           onClick={() => onAdd(categoria, item.nome, tamanho)}
         >
-          <Plus size={16} aria-hidden="true" />
-          {quantidade ? `Adicionar mais · ${quantidade}` : "Adicionar à cestinha"}
+          <ShoppingBag size={17} aria-hidden="true" />
+          {quantidade ? `Colocar mais · ${quantidade}` : "Colocar na sacola"}
         </button>
       </article>
 
@@ -1180,7 +1179,8 @@ function DessertProduct({
                   setVisualizacaoAberta(false);
                 }}
               >
-                Adicionar à cestinha · {tamanho}
+                <ShoppingBag size={18} aria-hidden="true" />
+                Colocar na sacola · {tamanho}
               </button>
             </footer>
           </section>

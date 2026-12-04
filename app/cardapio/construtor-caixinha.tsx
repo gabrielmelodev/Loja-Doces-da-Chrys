@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Check, Gift, Minus, Plus, ShoppingBasket } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Gift, Minus, Plus, ShoppingBag } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
   APRESENTACOES_CAIXINHA,
@@ -11,8 +11,8 @@ import {
   CHAVE_CAIXINHA_PENDENTE,
   FINALIDADES_CAIXINHA,
   SABORES_CAIXINHA,
-} from "../caixinha-config";
-import type { DetalhesCaixinha, FinalidadeCaixinha } from "../caixinha-config";
+} from "./caixinha-config";
+import type { DetalhesCaixinha, FinalidadeCaixinha } from "./caixinha-config";
 
 const EMOJIS_SABORES: Record<string, string> = {
   Pêssego: "🍑",
@@ -84,7 +84,7 @@ export default function ConstrutorCaixinha() {
     setEtapa((atual) => Math.max(1, atual - 1));
   }
 
-  function colocarNaCestinha() {
+  function colocarNaSacola() {
     if (docesSelecionados.length !== CAPACIDADE_CAIXINHA) {
       setEtapa(1);
       setErro("Complete os 24 potinhos antes de adicionar a caixinha.");
@@ -104,7 +104,7 @@ export default function ConstrutorCaixinha() {
       window.sessionStorage.setItem(CHAVE_CAIXINHA_PENDENTE, JSON.stringify(caixinha));
       router.push("/cardapio?caixinha=adicionada");
     } catch (erroAoSalvar) {
-      console.error("Não foi possível preparar a caixinha para a cestinha:", erroAoSalvar);
+      console.error("Não foi possível preparar a caixinha para a sacola:", erroAoSalvar);
       setErro("Não foi possível salvar sua caixinha neste navegador. Tente novamente.");
     }
   }
@@ -267,7 +267,7 @@ export default function ConstrutorCaixinha() {
                     <>
                       <h2 id="caixinha-stage-title-2">Para quem é esse carinho?</h2>
                       <p className="dc-panel-lead">
-                        Escolha a ocasião e a ideia de apresentação. A loja confirma os detalhes antes de produzir.
+                        Escolha a ocasião e a apresentação. Nós confirmamos os detalhes antes de produzir.
                       </p>
                       <div className="dc-fields dc-stack">
                         <label>
@@ -322,7 +322,7 @@ export default function ConstrutorCaixinha() {
                     <>
                       <h2 id="caixinha-stage-title-3">Está do jeitinho que imaginou?</h2>
                       <p className="dc-panel-lead">
-                        Revise a composição e adicione sua caixinha à cestinha para combinar valores e disponibilidade com a loja.
+                        Revise a composição e coloque sua caixinha na sacola para finalizar o pedido.
                       </p>
                       <dl className="dc-review">
                         <div><dt>Ocasião</dt><dd>{finalidade}</dd></div>
@@ -371,9 +371,9 @@ export default function ConstrutorCaixinha() {
                     <ArrowRight size={18} aria-hidden="true" />
                   </button>
                 ) : (
-                  <button className="dc-cta" type="button" onClick={colocarNaCestinha}>
-                    <ShoppingBasket size={19} aria-hidden="true" />
-                    Colocar na cestinha
+                  <button className="dc-cta" type="button" onClick={colocarNaSacola}>
+                    <ShoppingBag size={19} aria-hidden="true" />
+                    Colocar na sacola
                   </button>
                 )}
               </div>

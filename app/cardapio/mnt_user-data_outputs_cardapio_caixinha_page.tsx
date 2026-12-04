@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import ConstrutorCaixinha from "./construtor-caixinha";
-import { classesFontes } from "../fontes";
+import { classesFontes } from "./fontes";
 import "../cardapio.css";
 
 export const metadata: Metadata = {

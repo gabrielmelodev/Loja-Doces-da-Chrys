@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Check, Gift, Minus, Plus, ShoppingBasket, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Gift, Minus, Plus, ShoppingBag, Sparkles } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
   APRESENTACOES_CAIXINHA,
@@ -85,7 +85,7 @@ export default function ConstrutorCaixinha() {
     setEtapa((atual) => Math.max(1, atual - 1));
   }
 
-  function colocarNaCestinha() {
+  function colocarNaSacola() {
     if (docesSelecionados.length !== CAPACIDADE_CAIXINHA) {
       setEtapa(1);
       setErro("Complete os 24 potinhos antes de adicionar a caixinha.");
@@ -105,7 +105,7 @@ export default function ConstrutorCaixinha() {
       window.sessionStorage.setItem(CHAVE_CAIXINHA_PENDENTE, JSON.stringify(caixinha));
       router.push("/cardapio?caixinha=adicionada");
     } catch (erroAoSalvar) {
-      console.error("Não foi possível preparar a caixinha para a cestinha:", erroAoSalvar);
+      console.error("Não foi possível preparar a caixinha para a sacola:", erroAoSalvar);
       setErro("Não foi possível salvar sua caixinha neste navegador. Tente novamente.");
     }
   }
@@ -128,7 +128,7 @@ export default function ConstrutorCaixinha() {
             sizes="112px"
           />
           <div className="cardapio-app-intro">
-            <span className="cardapio-app-kicker">Ateliê de presentes</span>
+            <span className="cardapio-app-kicker">Monte sua caixinha</span>
             <h1 id="caixinha-page-title">Sua caixa, sua história</h1>
             <p>Monte um presente doce, pensado por você em cada detalhe.</p>
           </div>
@@ -278,7 +278,7 @@ export default function ConstrutorCaixinha() {
                       <span className="caixinha-eyebrow">Etapa 2 · Seu toque especial</span>
                       <h2 id="caixinha-stage-title-2">Para quem é esse carinho?</h2>
                       <p className="caixinha-stage-description">
-                        Escolha a ocasião e a ideia de apresentação. A loja confirma os detalhes antes de produzir.
+                        Escolha a ocasião e a apresentação. Nós confirmamos os detalhes antes de produzir.
                       </p>
                       <label className="caixinha-field">
                         Ocasião
@@ -332,7 +332,7 @@ export default function ConstrutorCaixinha() {
                       <span className="caixinha-eyebrow">Etapa 3 · Um último olhar</span>
                       <h2 id="caixinha-stage-title-3">Está do jeitinho que imaginou?</h2>
                       <p className="caixinha-stage-description">
-                        Revise a composição e adicione sua caixinha à cestinha para combinar valores e disponibilidade com a loja.
+                        Revise a composição e coloque sua caixinha na sacola para finalizar o pedido.
                       </p>
                       <div className="caixinha-review-card">
                         <div><span>Ocasião</span><strong>{finalidade}</strong></div>
@@ -386,12 +386,12 @@ export default function ConstrutorCaixinha() {
                   <motion.button
                     className="caixinha-primary-button caixinha-add-button"
                     type="button"
-                    onClick={colocarNaCestinha}
+                    onClick={colocarNaSacola}
                     whileHover={movimentoReduzido ? undefined : { y: -2, scale: 1.01 }}
                     whileTap={movimentoReduzido ? undefined : { scale: 0.97 }}
                   >
-                    <ShoppingBasket size={19} aria-hidden="true" />
-                    Colocar na cestinha
+                    <ShoppingBag size={19} aria-hidden="true" />
+                    Colocar na sacola
                     <ArrowRight size={18} aria-hidden="true" />
                   </motion.button>
                 )}

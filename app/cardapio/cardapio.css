@@ -126,13 +126,14 @@
 
 .dc-add {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px;
-  background: var(--rosa-2); color: var(--vinho); font-weight: 800; font-size: 0.95rem;
+  min-height: 44px; padding: 0 14px; border: 1.5px solid var(--vinho); border-radius: 14px;
+  background: var(--rosa-2); color: var(--vinho); font-weight: 800; font-size: 0.9rem;
   white-space: nowrap;
-  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  box-shadow: 0 3px 0 var(--vinho);
+  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
 .dc-add:hover { background: var(--rosa-fundo); color: #fff; }
-.dc-add:active { transform: scale(0.97); }
+.dc-add:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--vinho); }
 .dc-add.is-added { background: var(--vinho); color: #fff; }
 .dc-add-wide { width: calc(100% - 32px); margin: 0 16px 16px; min-height: 48px; }
 
